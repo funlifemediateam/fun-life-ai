@@ -1,5 +1,5 @@
 // Fun Life AI: keeps the app shell available offline. AI calls always go to the network.
-const CACHE = 'fla-shell-v2';
+const CACHE = 'fla-shell-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin) return;
   // Network first, so new versions show straight away; cached copy only when offline.
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(res => {
       if (res.ok && !url.search) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, {ignoreSearch: true}).then(m => m || caches.match('./index.html')))
