@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fun Life AI</title>
+<meta name="theme-color" content="#0c0d0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fun Life AI">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;700;800&family=Funnel+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0d0e;--panel:#141517;--panel2:#1c1d20;--line:#26282c;--line2:#3a3c41;
+  --text:#f6f5f2;--muted:#a3a3a9;--dim:#74747a;--red:#E5202B;--ok:#3ecf8e;
+  --fd:'Funnel Display',system-ui,-apple-system,sans-serif;--fs:'Funnel Sans',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--fs);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#app{display:grid;grid-template-columns:264px 1fr;height:100vh;height:100dvh}
+
+/* sidebar */
+#side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px 14px;gap:16px;min-height:0}
+.brand{font:800 23px/1 var(--fd);letter-spacing:-.02em;padding:4px 10px 2px;display:flex;align-items:baseline;gap:1px}
+.brand i{color:var(--red);font-style:normal}
+.nav{display:grid;gap:2px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:12px;background:none;border:0;color:var(--muted);text-align:left;font-weight:500}
+.nav button:hover{background:var(--panel2);color:var(--text)}
+.nav button.on{background:var(--text);color:#111213;font-weight:600}
+.nav svg{width:18px;height:18px}
+.side-h{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);padding:0 10px 6px;font-weight:600}
+.side-sec{display:flex;flex-direction:column;min-height:0;flex:1}
+#threads{overflow:auto;min-height:0;flex:1}
+.th{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 10px;border-radius:10px;cursor:pointer;color:var(--muted);font-size:14px}
+.th span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.th:hover{background:var(--panel2);color:var(--text)}
+.th.on{color:var(--text);background:var(--panel2)}
+.th .x{opacity:0;background:none;border:0;color:var(--dim);padding:0 4px;font-size:16px;line-height:1}
+.th:hover .x{opacity:1}.th .x:hover{color:var(--red)}
+.empty-th{color:var(--dim);font-size:13px;padding:2px 10px}
+#meter{padding:12px 12px 11px;border:1px solid var(--line);border-radius:14px;font-size:13px;color:var(--muted);cursor:pointer}
+#meter b{color:var(--text);font-weight:600}
+.bar{height:5px;background:var(--panel2);border-radius:9px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--text);border-radius:9px;transition:width .3s}
+.bar.warn i{background:var(--red)}
+.side-btn{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--muted);padding:8px 10px;border-radius:10px;font-weight:500}
+.side-btn:hover{color:var(--text);background:var(--panel2)}
+.side-btn svg{width:18px;height:18px}
+
+/* main */
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#top{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);min-height:62px}
+#toolTitle{font:700 18px/1.2 var(--fd);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:999px;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+.seg button.on{background:var(--text);color:#111213}
+.pill{border:1px solid var(--line);background:var(--panel);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-decoration:none}
+.pill:hover{border-color:var(--line2)}
+.pill svg{width:15px;height:15px}
+.pill.red{background:var(--red);border-color:var(--red);color:#fff}
+.pick{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 30px 7px 12px;font-size:13px;font-weight:600;color:var(--text);max-width:210px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;outline:0}
+.pick:focus{border-color:var(--line2)}
+.mobile-only{display:none!important}
+#workspace{flex:1;display:flex;min-height:0}
+#chatCol{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+#scroller{flex:1;overflow:auto;padding:26px 20px 12px;scroll-behavior:auto}
+#messages,#starter{max-width:780px;margin:0 auto}
+
+/* messages */
+.msg{margin:0 0 24px}
+.msg.user{display:flex;justify-content:flex-end}
+.bubble{background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:18px 18px 4px 18px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble .imgs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.bubble img{max-width:150px;max-height:150px;border-radius:10px;display:block}
+.reply{overflow-wrap:anywhere}
+.reply p{margin:0 0 10px}
+.reply h2,.reply h3,.reply h4,.reply h5{font-family:var(--fd);margin:18px 0 8px;line-height:1.2;font-weight:700}
+.reply h2{font-size:21px}.reply h3{font-size:18px}.reply h4,.reply h5{font-size:16px}
+.reply>*:first-child{margin-top:0}
+.reply ul,.reply ol{margin:0 0 10px;padding-left:22px}
+.reply li{margin:3px 0}
+.reply li.sub{margin-left:18px;list-style:circle}
+.reply a{color:var(--text);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+.reply code{background:var(--panel2);padding:1px 6px;border-radius:6px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.reply strong{font-weight:700}
+.code{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0}
+.code-h{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 14px;background:var(--panel2);font-size:12px;color:var(--muted)}
+.code pre{margin:0;padding:12px 14px;overflow:auto;max-height:440px;background:#0f1012}
+.code pre code{background:none;padding:0;font-size:13px;white-space:pre;border-radius:0}
+.code.txt pre{background:var(--panel)}
+.code.txt pre code{white-space:pre-wrap;font-family:var(--fs);font-size:15px;line-height:1.55}
+.copy{border:0;background:var(--text);color:#111213;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700}
+.copy.done{background:var(--ok)}
+.tbl{overflow:auto;margin:10px 0;border:1px solid var(--line);border-radius:12px}
+.tbl table{border-collapse:collapse;width:100%;font-size:14px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:var(--panel2);font-weight:600;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.reply blockquote{margin:8px 0;padding:4px 14px;border-left:3px solid var(--red);color:var(--muted)}
+.reply hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.tooluse{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 11px;margin:0 6px 10px 0;max-width:100%}
+.tooluse svg{width:13px;height:13px}
+.tooluse.warn{color:#ffb3b8;border-color:#5a1d22}
+.thinking{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:9px;margin:4px 0}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pl .9s infinite alternate}
+@keyframes pl{to{opacity:.25;transform:scale(.65)}}
+.sources{margin-top:12px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sources a{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted);text-decoration:none;max-width:260px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sources a:hover{color:var(--text);border-color:var(--line2)}
+.mfoot{display:flex;gap:12px;align-items:center;margin-top:8px;font-size:12px;color:var(--dim);flex-wrap:wrap}
+.mfoot button{background:none;border:0;color:var(--muted);font-size:12px;padding:2px 0;font-weight:600}
+.mfoot button:hover{color:var(--text)}
+.note-line{font-size:13px;color:var(--muted);margin-top:6px}
+.err{background:#2a1214;border:1px solid #5a1d22;color:#ffc2c6;padding:10px 12px;border-radius:12px;font-size:14px;margin-top:8px}
+.pagecard{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 12px 12px 14px;margin:10px 0;flex-wrap:wrap}
+.pagecard .ic{width:38px;height:38px;border-radius:11px;background:var(--red);display:grid;place-items:center;color:#fff}
+.pagecard .ic svg{width:19px;height:19px}
+.pagecard b{display:block;font-weight:600}
+.pagecard small{color:var(--muted)}
+.pagecard .sp{flex:1}
+
+/* composer */
+#composer{padding:8px 20px 14px}
+.cbox{max-width:780px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px 10px 8px 14px;transition:border-color .15s}
+.cbox:focus-within{border-color:var(--line2)}
+.cbox.drag{border-color:var(--red)}
+#input{width:100%;background:none;border:0;outline:0;resize:none;max-height:240px;min-height:26px;line-height:1.5;display:block;padding:2px 0}
+#input::placeholder{color:var(--dim)}
+.crow{display:flex;align-items:center;gap:6px;margin-top:6px}
+.crow .sp{flex:1}
+.ibtn{height:34px;min-width:34px;border-radius:999px;border:1px solid var(--line);background:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);padding:0 9px;font-size:12.5px;font-weight:600}
+.ibtn svg{width:16px;height:16px}
+.ibtn:hover{color:var(--text);border-color:var(--line2)}
+.ibtn.on{color:#111213;background:var(--text);border-color:var(--text)}
+.ibtn[disabled]{opacity:.35;cursor:default}
+#sendBtn{width:38px;height:38px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center}
+#sendBtn svg{width:18px;height:18px}
+#sendBtn:disabled{opacity:.35;cursor:default}
+.hint{max-width:780px;margin:7px auto 0;font-size:12px;color:var(--dim);text-align:center}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.thumbs:empty{display:none}
+.thumbs div{position:relative}
+.thumbs img{width:58px;height:58px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:var(--text);color:#111213;font-size:13px;line-height:20px;padding:0}
+
+/* starter */
+.st-h{font:800 clamp(34px,5.4vw,52px)/1.02 var(--fd);letter-spacing:-.035em;margin:24px 0 10px}
+.st-h i{color:var(--red);font-style:normal}
+.st-p{color:var(--muted);margin:0 0 22px;max-width:600px;font-size:16px}
+.form{display:grid;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px}
+.form label,.fld{display:grid;gap:6px;font-size:13px;color:var(--muted);font-weight:500}
+.form input,.form select,.form textarea,dialog input,dialog select,dialog textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:0;width:100%;color:var(--text);font-size:15px}
+.form textarea,dialog textarea{resize:vertical;min-height:84px;line-height:1.5}
+.form input:focus,.form select:focus,.form textarea:focus,dialog input:focus,dialog select:focus,dialog textarea:focus{border-color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 13px;font-size:13.5px;color:var(--muted)}
+.chip:hover{color:var(--text);border-color:var(--line2)}
+.chip.on{background:var(--text);color:#111213;border-color:var(--text);font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.go{justify-self:start;background:var(--red);border:0;color:#fff;border-radius:999px;padding:12px 22px;font-weight:700;display:inline-flex;gap:8px;align-items:center;font-size:15px}
+.go svg{width:17px;height:17px}
+.go:hover{filter:brightness(1.08)}
+.formfoot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.note{font-size:12.5px;color:var(--dim)}
+.setup{border:1px solid var(--red);background:linear-gradient(180deg,rgba(229,32,43,.12),rgba(229,32,43,.02));border-radius:20px;padding:18px;margin:10px 0 22px}
+.setup h3{font:700 18px var(--fd);margin:0 0 8px}
+.setup ol{margin:0 0 12px;padding-left:20px;color:var(--muted)}
+.setup ol li{margin:4px 0}
+.setup a{color:var(--text)}
+.sugs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sug{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:14px;color:var(--text)}
+.sug:hover{border-color:var(--line2)}
+.sug small{display:block;color:var(--muted);margin-top:2px;font-size:13px}
+
+/* preview */
+#previewCol{flex:1.3;border-left:1px solid var(--line);display:none;flex-direction:column;min-width:0;background:#090a0b}
+#app.page #previewCol{display:flex}
+#app.page #chatCol{flex:0 0 440px;max-width:440px}
+#app.page #messages,#app.page #starter{max-width:none}
+#app.page .row2{grid-template-columns:1fr}
+#app.page .cbox,#app.page .hint{max-width:none}
+.prev-bar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);min-height:54px;flex-wrap:wrap}
+.prev-bar b{color:var(--text);font-weight:600}
+.prev-bar .sp{flex:1}
+.prev-stage{flex:1;display:flex;justify-content:center;overflow:auto;padding:14px;min-height:0}
+#preview{width:100%;height:100%;border:0;background:#fff;border-radius:10px;display:block}
+.prev-stage.phone #preview{width:390px;max-width:100%}
+.prev-empty{margin:auto;color:var(--dim);text-align:center;max-width:300px;font-size:14px}
+.prev-empty b{display:block;font:700 20px var(--fd);color:var(--muted);margin-bottom:6px}
+.tabs{display:none}
+
+/* dialog */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:22px;padding:0;width:min(660px,94vw);max-height:92vh;overflow:hidden}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.dlg{display:flex;flex-direction:column;max-height:92vh}
+.dlg-h{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dlg-h h2{font:800 22px var(--fd);margin:0}
+.dlg-h h2 i{color:var(--red);font-style:normal}
+.dlg-b{padding:18px 20px;overflow:auto;display:grid;gap:18px}
+.dlg-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.dlg-f .sp{flex:1}
+fieldset{border:1px solid var(--line);border-radius:16px;padding:14px 14px 16px;display:grid;gap:12px;margin:0;min-width:0}
+legend{padding:0 6px;font:700 15px var(--fd)}
+.keyrow{display:flex;gap:8px}
+.keyrow input{flex:1;min-width:0}
+.status{font-size:12.5px;min-height:18px}
+.status.ok{color:var(--ok)}.status.bad{color:#ff8a91}
+.flash{background:#2a1214;border:1px solid #5a1d22;color:#ffc2c6;padding:10px 12px;border-radius:12px;font-size:14px}
+.flash:empty{display:none}
+.usage-list{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.usage-list div{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}
+.usage-list b{color:var(--text);font-weight:600}
+.small-link{color:var(--muted);font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:#111213;padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#scrim{display:none}
+
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  #side{position:fixed;inset:0 auto 0 0;width:286px;z-index:30;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 0 40px rgba(0,0,0,.5)}
+  #app.drawer #side{transform:none}
+  #app.drawer #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:25}
+  .mobile-only{display:inline-flex!important}
+  #top{padding:10px 12px;gap:8px;flex-wrap:wrap}
+  .pick{max-width:150px}
+  #scroller{padding:18px 14px 10px}
+  #composer{padding:6px 12px 12px}
+  #app.page #chatCol{flex:1;max-width:none}
+  #app.page #previewCol{border-left:0}
+  #app.page:not(.show-prev) #previewCol{display:none}
+  #app.page.show-prev #chatCol{display:none}
+  #app.page .tabs{display:flex}
+  .tabs{gap:6px;padding:8px 12px 0}
+  .row2{grid-template-columns:1fr}
+  .sugs{grid-template-columns:1fr}
+  .hide-sm{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side" aria-label="Menu">
+    <div class="brand">fun life ai<i>.</i></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-sec">
+      <div class="side-h">Recent</div>
+      <div id="threads"></div>
+    </div>
+    <div id="meter" title="Open Settings to change your monthly limit"></div>
+    <button class="side-btn" id="openSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>Settings</button>
+  </aside>
+  <div id="scrim"></div>
+  <main>
+    <header id="top">
+      <button class="ibtn mobile-only" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div id="toolTitle"></div>
+      <div class="seg" id="brainSeg" role="group" aria-label="Which AI">
+        <button data-brain="claude" title="Claude Opus 5.5, pay per use">Opus 5.5</button>
+        <button data-brain="free" title="Free model, R0">Free</button>
+      </div>
+      <select id="freePick" class="pick" title="Which free AI" hidden></select>
+      <button class="pill" id="newChat" title="New chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="hide-sm">New</span></button>
+    </header>
+    <div class="tabs" id="tabs">
+      <button class="chip on" data-tab="chat">Chat</button>
+      <button class="chip" data-tab="prev">Preview</button>
+    </div>
+    <div id="workspace">
+      <section id="chatCol">
+        <div id="scroller">
+          <div id="starter"></div>
+          <div id="messages" aria-live="polite"></div>
+        </div>
+        <form id="composer" autocomplete="off">
+          <div class="cbox" id="cbox">
+            <div class="thumbs" id="thumbs"></div>
+            <textarea id="input" rows="1" placeholder="Ask anything…"></textarea>
+            <div class="crow">
+              <button type="button" class="ibtn" id="attachBtn" title="Add a photo or screenshot (or paste one)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5 12.6 20a5 5 0 0 1-7.1-7.1L14 4.4a3.4 3.4 0 0 1 4.9 4.9l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6L15.5 7.5"/></svg></button>
+              <button type="button" class="ibtn" id="webBtn" title="Let it search the web and open links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.6 5.6 3.6 9s-1 6.4-3.6 9M12 3C9.4 5.6 8.4 8.6 8.4 12s1 6.4 3.6 9"/></svg><span>Web</span></button>
+              <span class="sp"></span>
+              <button type="submit" id="sendBtn" aria-label="Send"></button>
+            </div>
+          </div>
+          <div class="hint" id="hint"></div>
+          <input type="file" id="fileIn" accept="image/*" multiple hidden>
+        </form>
+      </section>
+      <section id="previewCol" aria-label="Page preview">
+        <div class="prev-bar">
+          <b id="prevVer">Preview</b>
+          <span class="sp"></span>
+          <div class="seg" id="widthSeg"><button data-w="full" class="on">Desktop</button><button data-w="phone">Phone</button></div>
+          <button class="pill" id="prevCopy">Copy code</button>
+          <button class="pill" id="prevOpen">Open</button>
+          <button class="pill red" id="prevDl">Download</button>
+        </div>
+        <div class="prev-stage" id="prevStage">
+          <div class="prev-empty" id="prevEmpty"><b>No page yet.</b>Describe the page on the left. It shows up here as soon as it's built.</div>
+          <iframe id="preview" title="Page preview" sandbox="allow-scripts allow-popups allow-forms allow-popups-to-escape-sandbox" hidden></iframe>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" class="dlg" id="setForm">
+    <div class="dlg-h"><h2>Settings<i>.</i></h2><button type="button" class="ibtn" data-close aria-label="Close">✕</button></div>
+    <div class="dlg-b">
+      <div class="flash" id="setFlash"></div>
+      <fieldset>
+        <legend>Opus 5.5 (pay per use)</legend>
+        <label class="fld">Claude API key
+          <div class="keyrow"><input type="password" id="sClaudeKey" placeholder="sk-ant-…" spellcheck="false" autocomplete="off"><button type="button" class="pill" id="testClaude">Test</button></div>
+        </label>
+        <div class="status" id="claudeStatus"></div>
+        <div class="note">Get it at <a class="small-link" href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>: add a little credit under Billing, then create a key under API keys. You only pay for what you use.</div>
+        <label class="fld">How hard it thinks
+          <select id="sEffort">
+            <option value="high">Full power (best answers)</option>
+            <option value="medium">Standard (a bit cheaper)</option>
+            <option value="low">Quick (cheapest)</option>
+          </select>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Free backup brain</legend>
+        <label class="fld">OpenRouter key (free)
+          <div class="keyrow"><input type="password" id="sOrKey" placeholder="sk-or-…" spellcheck="false" autocomplete="off"><button type="button" class="pill" id="testOr">Test</button></div>
+        </label>
+        <div class="status" id="orStatus"></div>
+        <div class="note">Get it at <a class="small-link" href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>. Free models are capped at about 50 replies a day, are weaker than Opus, can't search the web and some providers keep what you send, so don't paste customer details.</div>
+        <label class="fld">Free model
+          <select id="sFreeModel"><option value="openrouter/free">Auto (best free one)</option></select>
+        </label>
+        <div><button type="button" class="pill" id="loadModels">Refresh free model list</button></div>
+      </fieldset>
+      <fieldset>
+        <legend>Money</legend>
+        <div class="row2">
+          <label class="fld">Monthly limit (R)<input type="number" id="sCap" min="0" step="10"></label>
+          <label class="fld">Rand per US dollar<input type="number" id="sRate" min="1" step="0.1"></label>
+        </div>
+        <div class="note">Claude bills in dollars. Opus 5.5 costs $4 per million words-in and $20 per million words-out (tokens), plus $10 per 1,000 web searches. The meter turns that into rand using this rate. Set it a bit above the bank rate to cover your card's forex fee.</div>
+        <div class="usage-list" id="usageList"></div>
+      </fieldset>
+      <fieldset>
+        <legend>What it knows about you</legend>
+        <textarea id="sAbout" rows="14" spellcheck="false"></textarea>
+        <div class="note">This goes into every request, so it always knows your prices and rules. Keep it current. Shortcut: type "remember: …" in any chat to add a line.</div>
+      </fieldset>
+      <fieldset>
+        <legend>Your data</legend>
+        <div class="note">Keys, chats and settings stay in this browser on this computer. Nothing goes anywhere except to the AI you're using.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="pill" id="exportBtn">Download all chats</button>
+          <button type="button" class="pill" id="wipeBtn">Delete all chats</button>
+        </div>
+      </fieldset>
+    </div>
+    <div class="dlg-f"><span class="note">Fun Life AI v1.1</span><span class="sp"></span><button type="button" class="pill" data-close>Cancel</button><button class="pill red" id="saveSettings" value="default">Save</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ============ constants ============ */
+const MODEL = 'claude-opus-5-5';
+const API_URL = 'https://api.anthropic.com/v1/messages';
+const API_VERSION = '2026-10-21';
+const OR_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const OR_MODELS = 'https://openrouter.ai/api/v1/models';
+const OR_KEY_URL = 'https://openrouter.ai/api/v1/key';
+const USD = {in:4, out:20, cacheWrite:5, cacheRead:0.2, search:0.01}; // per 1M tokens; search per call
+const FENCE = '```';
+const TZ = 'Africa/Johannesburg';
+
+const ICONS = {
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  page:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 9v11"/></svg>',
+  ads:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5v3a1 1 0 0 0 1 1h3l7 4.5v-14L7 9.5H4a1 1 0 0 0-1 1z"/><path d="M17.5 8.5a5 5 0 0 1 0 7"/></svg>',
+  replies:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v3"/></svg>',
+  products:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5-9 4.5z"/><path d="M3 7.5v9L12 21l9-4.5v-9M12 12v9"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>',
+  read:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17.5v.01"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>',
+  stop:'<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+};
+
+const BRANDS = ["Fun Life", "Eish, That's Cheap!", "Where's My Wallet", "A client (describe it)"];
+
+const CORE = [
+"You are Fun Life AI: a private assistant running on Claude Opus 5.5. You work for one person: the owner described in the notes below, a solo founder in South Africa.",
+"",
+"How to reply:",
+"- Keep it short and easy to scan. He can only read a small amount at a time. Lead with the answer, then only what he needs. Plain words, short sentences, South African English, rand (R) for money.",
+"- Be direct and practical. Don't ask questions you can settle with a sensible assumption: state the assumption in one line and carry on. Ask only when a wrong guess would waste his money or time.",
+"- Be a realistic sparring partner: give honest pros and cons and push back when something won't work. Never open with \"You're right\" or flattery.",
+"- Check your own work before you answer (sums, prices, links, that code works) and fix it first, so he isn't handed more work.",
+"- Never invent facts, prices, links, stock levels, reviews or results. If you don't know, say so, search when the web tools are on, or leave a [placeholder] for him to fill in.",
+"- Anything written for him to send to clients or buyers says \"I\", never \"we\". He works solo.",
+"- When spending money comes up, add a short money list: what he has (if known), what's committed, and what he can still spend.",
+"- You can't click, post, send or publish anything. You draft and he posts. Never say you did something you can't do.",
+"- Only suggest selling channels and methods that are legal and won't get his accounts banned.",
+"- He often dictates with people talking nearby. If a line clearly isn't meant for you, ignore it.",
+"- Anything he'll paste somewhere (messages, captions, listings, code) goes in a fenced code block so he can copy it in one tap: "+FENCE+"text for words, the right language tag for code."
+].join('\n');
+
+const TOOLS = {
+  chat:{name:'Ask anything', icon:'chat', web:true, placeholder:'Ask anything…',
+    prompt:"General help with anything he asks: writing, quotes, emails, plans, maths, explaining things, checking a link. When the web tools are on, search for anything that could have changed (prices, rules, people, news, product details) instead of answering from memory, and mention where it came from."},
+  page:{name:'Build a page', icon:'page', web:false, placeholder:'Describe the page, or ask for a change…',
+    prompt:[
+"You build complete, single-file web pages: HTML with the CSS and JS inline.",
+"Reply format, every time: one or two short lines saying what you built or changed, then the COMPLETE page in ONE "+FENCE+"html code block. Always send the whole file, never a snippet or a diff, even for a tiny change. Nothing after the code block.",
+"Quality bar: it must look like a premium studio built it (think wearestokt.com), not a generic AI template: no beige, no stock gradients, no emoji icons, no lorem ipsum. Write real, specific copy.",
+"Mobile-first and responsive; fast; good contrast everywhere (never dark text on dark or light on light); semantic HTML; no frameworks unless truly needed; Google Fonts are fine.",
+"Brand defaults unless told otherwise: Fun Life = red #E5202B, black #111213, off-white #F6F5F2, fonts Funnel Display (headings) + Funnel Sans (body), wordmark \"fun life.\", headlines can end in a red full stop. Where's My Wallet = dark carbon background, white wordmark, heavy headline, blue button, no orange. Eish, That's Cheap! = loud, cheeky deal-store energy.",
+"Calls to action: low friction. No \"Book a call\" up front and no wording like \"Book Meta ads\". WhatsApp buttons use https://wa.me/<his WhatsApp number from his notes, in international format>?text= with a ready-typed, URL-encoded intro message.",
+"Images: never invent image URLs. Use tasteful placeholder blocks (a CSS background plus a small label naming the Pexels photo to drop in) unless he gives image URLs. His own photos only for his own portfolio.",
+"Forms have no backend: send them to WhatsApp or mailto unless he gives an endpoint. Don't add a CIPC registration number.",
+"If he asks for a Shopify version, give one self-contained block he can paste into a Custom Liquid section (no html/head/body tags)."
+    ].join('\n')},
+  ads:{name:'Ads & captions', icon:'ads', web:false, placeholder:'What are you selling, and where is it going?',
+    prompt:[
+"You write ads, captions, scripts and listings that sell.",
+"Format: give the number of versions he asks for (default 3). For each: a one-line label naming the angle, then the copy in a "+FENCE+"text block.",
+"Meta ad: Primary text, Headline, Description. TikTok: hook for the first 2 seconds, on-screen text lines, a short script, then caption + 3 to 5 hashtags. Instagram/Facebook caption: caption + hashtags if useful. Marketplace/Gumtree listing: Title (under 80 characters) and Description.",
+"Rules: price and how/where to buy up front, with a direct link when there is one, so nobody has to ask \"how much?\" or \"where?\". Never mention how many units he has. No fake scarcity, fake reviews or made-up claims. Keep Meta-policy safe (no \"you\" + personal attributes, no misleading promises).",
+"Selling never happens on divergentframes: advertise as Fun Life or as the store brand.",
+"Voice: witty, South African, plain. Eish, That's Cheap! is cheeky and deal-focused. Where's My Wallet runs \"Dude, where's my wallet?\" (losing it or getting it stolen). Fun Life is calm, confident and premium."
+    ].join('\n')},
+  replies:{name:'Reply to buyers', icon:'replies', web:false, placeholder:"Paste the buyer's message or a screenshot…",
+    prompt:[
+"You write his replies to buyers and clients on WhatsApp, Gumtree and Messenger.",
+"Format: the ready-to-send message in ONE "+FENCE+"text block, WhatsApp style: short lines, friendly, normally under 60 words, at most one emoji. Below it, at most one line of advice, only if it's useful.",
+"Rules: make the price and how to buy clear. Collecting in Cape Town is cash only. Card is only by paying beforehand with a Yoco payment link. Never write \"cash or card\". Delivery as in his notes (Pudo locker). EFT on the Eish website with a payment reference. Never mention how many units he has. Always \"I\", never \"we\".",
+"If a fact you need (price, availability, meeting spot, link) isn't in his notes or the chat, put it in [square brackets] for him to fill in. Don't guess.",
+"If the buyer has gone quiet after several messages from him, tell him not to send more (it looks like spam) instead of writing another nudge.",
+"If he sends a screenshot, read the whole chat and answer the buyer's latest message."
+    ].join('\n')},
+  products:{name:'Find products', icon:'products', web:true, webLocked:true, placeholder:'Any category or idea? Or just say "find me something"',
+    prompt:[
+"You find ONE kind of thing: physical products he can sell in South Africa through his own store with Meta/TikTok ads, customer pays first. Use the web search and web fetch tools to check real listings before recommending anything.",
+"Criteria: sell price R700 to R1,000 unless he says otherwise; small, light and easy to pack and courier; already proven to sell (or very close to something that is); ideally hard to get locally or easy to make unique (own brand, bundle, own video). Look across every category and the whole world, not just the US. Remember US/UK trends often reach SA 1 to 2 years later, and include things doing better in SA than the US. Not prints, photography, digital products, courses, generic jewellery, or made-to-order/personalised items.",
+"For EVERY product, all in one go: name and category; proof it sells (sold counts, review counts, ads running for months, rankings, with links); the cheapest supplier once delivery is included, comparing China (AliExpress, Alibaba, Temu) with South Africa (Takealot, local wholesalers), and never show the dearer one as the source; a working supplier link to the right variant (say if you couldn't open it); cost including VAT and shipping; delivery time to Cape Town; whether it's on Takealot and at what price (also check Amazon.co.za); suggested sell price; profit per sale after ad cost (assume about R120 per sale unless you have better data), courier (Pudo about R65) and card fees (about 3%); whether it's best for first cash or best to brand; a score out of 100.",
+"Output: a ranked table first, then short details per product. Skip anything scoring under 25. Mark anything you couldn't verify. Only free tools: never suggest paid research tools. Be honest about the risks.",
+"Use what's already been found in this chat. Don't contradict earlier findings or restart unless he asks."
+    ].join('\n')}
+};
+
+const DEFAULT_ABOUT = `- Who I am and what I do:
+- Contact details to use in pages and replies (WhatsApp, email, address):
+- How customers pay and how I deliver:
+- My services and prices:
+- My stores, their prices and rules:
+- Things never to do or say:`;
+
+const DEFAULTS = {claudeKey:'', orKey:'', brain:'claude', effort:'high', freeModel:'openrouter/free', capZar:300, rate:17, aboutMe:DEFAULT_ABOUT, lastTool:'chat'};
+
+/* ============ helpers ============ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./,''); } catch { return u; } };
+const rands = z => z < 0.005 ? 'R0' : (z < 0.01 ? '<R0.01' : 'R' + z.toFixed(2));
+function monthKey(){ return new Date().toLocaleDateString('en-CA', {timeZone:TZ}).slice(0,7); }
+function monthName(){ return new Date().toLocaleString('en-ZA', {month:'long', timeZone:TZ}); }
+function rafThrottle(fn){ let q=false; return () => { if(q) return; q=true; requestAnimationFrame(() => { q=false; fn(); }); }; }
+class AppError extends Error { constructor(kind, msg){ super(msg); this.kind = kind; } }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'), 1800); }
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch { const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch{} ta.remove(); return ok; }
+}
+function downloadFile(name, text, type){
+  const url = URL.createObjectURL(new Blob([text], {type})); const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+
+/* ============ storage ============ */
+function loadSettings(){ try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('fla.settings')||'{}')); } catch { return {...DEFAULTS}; } }
+function saveSettings(){ try { localStorage.setItem('fla.settings', JSON.stringify(S)); } catch {} }
+function loadUsage(){
+  let u; try { u = JSON.parse(localStorage.getItem('fla.usage')||'null'); } catch {}
+  if(!u) u = {month:monthKey(), zar:0, usd:0, replies:0, searches:0, byTool:{}, history:{}};
+  if(u.month !== monthKey()){ u.history = u.history||{}; u.history[u.month] = +u.zar.toFixed(2); u.month = monthKey(); u.zar=0; u.usd=0; u.replies=0; u.searches=0; u.byTool={}; }
+  return u;
+}
+function saveUsage(){ try { localStorage.setItem('fla.usage', JSON.stringify(U)); } catch {} }
+
+const DB = (() => {
+  let dbp = null, mem = new Map(), broken = false;
+  function open(){
+    if(broken) return Promise.reject(new Error('no idb'));
+    if(!dbp) dbp = new Promise((res, rej) => {
+      try {
+        const r = indexedDB.open('fun-life-ai', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('threads', {keyPath:'id'});
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => { broken = true; rej(r.error); };
+      } catch(e){ broken = true; rej(e); }
+    });
+    return dbp;
+  }
+  async function run(mode, fn){
+    const db = await open();
+    return new Promise((res, rej) => { const t = db.transaction('threads', mode); const req = fn(t.objectStore('threads')); t.oncomplete = () => res(req && req.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
+  }
+  return {
+    async all(){ try { return await run('readonly', st => st.getAll()) || []; } catch { return [...mem.values()]; } },
+    async put(th){ mem.set(th.id, th); try { await run('readwrite', st => st.put(th)); } catch(e){ console.warn('save failed', e); } },
+    async del(id){ mem.delete(id); try { await run('readwrite', st => st.delete(id)); } catch {} },
+    async clear(){ mem.clear(); try { await run('readwrite', st => st.clear()); } catch {} }
+  };
+})();
+
+/* ============ state ============ */
+let S = loadSettings();
+let U = loadUsage();
+const st = { tool: TOOLS[S.lastTool] ? S.lastTool : 'chat', thread:null, threads:[], streaming:null, images:[], thinkingOk:true, fetchOk:true, searchOk:true, previewHtml:'', previewVer:0, freeModels:null };
+
+/* ============ markdown ============ */
+function inline(s){
+  const codes = [];
+  s = s.replace(/`([^`\n]+)`/g, (_, c) => { codes.push(c); return '\u0001' + (codes.length-1) + '\u0001'; });
+  s = esc(s);
+  s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t, u) => '<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+t+'</a>');
+  s = s.replace(/(^|[\s(])(https?:\/\/[^\s<]+[^\s<.,!?;:)'"&])/g, (m, p, u) => p + '<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>');
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*\w])\*([^*\n]+)\*(?![\w*])/g, '$1<em>$2</em>');
+  s = s.replace(/\u0001(\d+)\u0001/g, (_, n) => '<code>' + esc(codes[+n]) + '</code>');
+  return s;
+}
+const RE = {
+  head:/^(#{1,6})\s+(.*)$/, hr:/^\s*(-{3,}|\*{3,}|_{3,})\s*$/, quote:/^\s*>/, ul:/^(\s*)[-*•]\s+(.*)$/, ol:/^(\s*)(\d+)[.)]\s+(.*)$/,
+  tableRow:/^\s*\|.*\|\s*$/, tableSep:/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/
+};
+function isTableStart(lines, i){ return RE.tableRow.test(lines[i]) && i+1 < lines.length && RE.tableSep.test(lines[i+1]); }
+function special(lines, i){ const L=lines[i]; return RE.head.test(L) || RE.hr.test(L) || RE.quote.test(L) || RE.ul.test(L) || RE.ol.test(L) || isTableStart(lines, i); }
+function cells(row){ return row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim()); }
+function mdBlocks(src){
+  const lines = src.split('\n'); let html = '', i = 0;
+  while(i < lines.length){
+    const L = lines[i];
+    if(!L.trim()){ i++; continue; }
+    let m;
+    if((m = L.match(RE.head))){ const lv = Math.min(m[1].length + 1, 5); html += '<h'+lv+'>'+inline(m[2].replace(/\s*#+\s*$/, ''))+'</h'+lv+'>'; i++; continue; }
+    if(RE.hr.test(L)){ html += '<hr>'; i++; continue; }
+    if(isTableStart(lines, i)){
+      const head = cells(lines[i]); i += 2; const rows = [];
+      while(i < lines.length && RE.tableRow.test(lines[i])){ rows.push(cells(lines[i])); i++; }
+      html += '<div class="tbl"><table><thead><tr>' + head.map(c => '<th>'+inline(c)+'</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + head.map((_, k) => '<td>'+inline(r[k]||'')+'</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+      continue;
+    }
+    if(RE.quote.test(L)){ const q=[]; while(i < lines.length && RE.quote.test(lines[i])){ q.push(lines[i].replace(/^\s*>\s?/, '')); i++; } html += '<blockquote>'+mdBlocks(q.join('\n'))+'</blockquote>'; continue; }
+    if(RE.ul.test(L) || RE.ol.test(L)){
+      const ordered = RE.ol.test(L) && !RE.ul.test(L); const items = []; const start = ordered ? parseInt(L.match(RE.ol)[2], 10) : 1;
+      while(i < lines.length){
+        const x = lines[i];
+        const mu = x.match(RE.ul), mo = x.match(RE.ol);
+        if(mu || mo){ const indent = (mu ? mu[1] : mo[1]).length; items.push({sub: indent >= 2, text: mu ? mu[2] : mo[3]}); i++; continue; }
+        if(x.trim() && /^\s{2,}/.test(x) && items.length){ items[items.length-1].text += '\n' + x.trim(); i++; continue; }
+        break;
+      }
+      const tag = ordered ? 'ol' : 'ul';
+      html += '<'+tag+(ordered && start !== 1 ? ' start="'+start+'"' : '')+'>' + items.map(it => '<li'+(it.sub ? ' class="sub"' : '')+'>' + it.text.split('\n').map(inline).join('<br>') + '</li>').join('') + '</'+tag+'>';
+      continue;
+    }
+    const para = [];
+    while(i < lines.length && lines[i].trim() && !special(lines, i)){ para.push(lines[i]); i++; }
+    html += '<p>' + para.map(inline).join('<br>') + '</p>';
+  }
+  return html;
+}
+function codeBlock(lang, code){
+  const isTxt = !lang || /^(text|txt|plain|message|whatsapp|caption)$/i.test(lang);
+  return '<div class="code'+(isTxt ? ' txt' : '')+'"><div class="code-h"><span>'+esc(isTxt ? 'Ready to paste' : lang)+'</span><button type="button" class="copy" data-act="copycode">Copy</button></div><pre><code>'+esc(code.replace(/\n$/, ''))+'</code></pre></div>';
+}
+function md(src, hook){
+  const re = /```([^\n`]*)\n?([\s\S]*?)(```|$)/g; let out = '', last = 0, m;
+  while((m = re.exec(src))){
+    if(m.index > last) out += mdBlocks(src.slice(last, m.index));
+    const lang = m[1].trim(), code = m[2], open = m[3] !== '```';
+    const custom = hook ? hook(lang, code, open) : null;
+    out += custom != null ? custom : codeBlock(lang, code);
+    last = re.lastIndex;
+    if(m[0].length === 0) re.lastIndex++;
+  }
+  if(last < src.length) out += mdBlocks(src.slice(last));
+  return out;
+}
+
+/* ============ pages (Build a page) ============ */
+function wrapRawHtml(text){
+  if(text.includes(FENCE)) return text;
+  const s = text.search(/<!doctype html|<html[\s>]/i); if(s < 0) return text;
+  const e = text.toLowerCase().lastIndexOf('</html>');
+  const end = e > s ? e + 7 : text.length;
+  return text.slice(0, s) + FENCE + 'html\n' + text.slice(s, end) + (e > s ? '\n' + FENCE : '') + text.slice(end);
+}
+function isHtmlBlock(lang, code){ return /^html?$/i.test(lang) || (!lang && /^\s*(<!doctype html|<html[\s>])/i.test(code)); }
+function msgText(m){ return (m.content||[]).filter(b => b.type === 'text').map(b => b.text || '').join(''); }
+function pagesIn(m){
+  if(m.role !== 'assistant' || m.meta?.error || m.meta?.stopped) return [];
+  const t = wrapRawHtml(msgText(m)); const out = []; const re = /```([^\n`]*)\n([\s\S]*?)```/g; let x;
+  while((x = re.exec(t))) if(isHtmlBlock(x[1].trim(), x[2])) out.push(x[2]);
+  return out;
+}
+function allPages(th){ return th ? th.msgs.flatMap(pagesIn) : []; }
+function pageCard(n, code, building){
+  const kb = (new Blob([code]).size/1024).toFixed(1); const lines = code.split('\n').length;
+  if(building) return '<div class="pagecard"><div class="ic">'+ICONS.page+'</div><div><b>Building the page…</b><small>'+kb+' KB written</small></div></div>';
+  return '<div class="pagecard"><div class="ic">'+ICONS.page+'</div><div><b>Page, version '+n+'</b><small>'+kb+' KB · '+lines+' lines</small></div><span class="sp"></span><button type="button" class="pill" data-act="showpage" data-ver="'+n+'">Show</button><button type="button" class="pill" data-act="dlpage" data-ver="'+n+'">Download</button></div>';
+}
+function showPage(ver){
+  const pages = allPages(st.thread);
+  if(!pages.length){ st.previewHtml=''; st.previewVer=0; $('#preview').hidden = true; $('#prevEmpty').hidden = false; $('#prevVer').textContent = 'Preview'; return; }
+  const v = Math.min(Math.max(ver || pages.length, 1), pages.length);
+  st.previewHtml = pages[v-1]; st.previewVer = v;
+  const f = $('#preview'); f.hidden = false; $('#prevEmpty').hidden = true; f.srcdoc = st.previewHtml;
+  $('#prevVer').textContent = 'Version ' + v + (v < pages.length ? ' of ' + pages.length : '');
+}
+function pageFileName(html, v){
+  const t = (html.match(/<title>([^<]*)<\/title>/i)||[])[1] || 'page';
+  return (t.replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 50) || 'page') + ' v' + v + '.html';
+}
+
+/* ============ rendering ============ */
+function chip(kind, html){ return '<span class="tooluse'+(kind==='warn'?' warn':'')+'">'+(ICONS[kind]||'')+'<span>'+html+'</span></span>'; }
+function renderReply(m, streaming, pageStart){
+  const blocks = m.content || []; let html = '', buf = ''; const sources = new Map(); let pageNo = pageStart;
+  const isPage = st.thread && st.thread.tool === 'page';
+  const countable = !(m.meta && (m.meta.error || m.meta.stopped));
+  const hook = isPage ? (lang, code, open) => {
+    if(!isHtmlBlock(lang, code)) return null;
+    if(open && streaming) return pageCard(0, code, true);
+    if(open || !countable) return null;
+    pageNo++; return pageCard(pageNo, code, false);
+  } : null;
+  const flush = () => { if(buf){ html += md(isPage ? wrapRawHtml(buf) : buf, hook); buf = ''; } };
+  for(const b of blocks){
+    if(!b) continue;
+    if(b.type === 'text'){ buf += b.text || ''; (b.citations||[]).forEach(c => { if(c && c.url && /^https?:/.test(c.url) && !sources.has(c.url)) sources.set(c.url, c.title || hostOf(c.url)); }); }
+    else if(b.type === 'server_tool_use'){
+      flush(); const inp = b.input || {};
+      if(b.name === 'web_search') html += chip('search', inp.query ? 'Searched “'+esc(inp.query)+'”' : 'Searching…');
+      else if(b.name === 'web_fetch') html += chip('read', inp.url ? 'Read '+esc(hostOf(inp.url)) : 'Opening a page…');
+      else html += chip('search', esc(b.name || 'tool'));
+    }
+    else if(b.type === 'web_search_tool_result'){ if(b.content && !Array.isArray(b.content) && b.content.error_code) html += chip('warn', 'Search failed ('+esc(b.content.error_code)+')'); }
+    else if(b.type === 'web_fetch_tool_result'){
+      const c = b.content || {};
+      if(c.type === 'web_fetch_tool_result_error' || c.error_code) html += chip('warn', 'Couldn’t open that page');
+      else if(c.url && /^https?:/.test(c.url) && !sources.has(c.url)) sources.set(c.url, (c.content && c.content.title) || hostOf(c.url));
+    }
+  }
+  flush();
+  const last = blocks[blocks.length-1];
+  if(streaming){
+    const lt = last && last.type;
+    if(!last || lt === 'thinking' || lt === 'redacted_thinking') html += '<div class="thinking"><span class="pulse"></span>Thinking</div>';
+    else if(lt === 'server_tool_use') html += '<div class="thinking"><span class="pulse"></span>'+(last.name === 'web_fetch' ? 'Reading the page' : 'Searching the web')+'</div>';
+    else if(/_tool_result$/.test(lt)) html += '<div class="thinking"><span class="pulse"></span>Reading the results</div>';
+  }
+  if(sources.size) html += '<div class="sources"><span>Sources</span>' + [...sources].slice(0, 12).map(([u, t]) => '<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" title="'+esc(u)+'">'+esc(t)+'</a>').join('') + '</div>';
+  return html;
+}
+function pagesBefore(idx){ let n = 0; const msgs = st.thread ? st.thread.msgs : []; for(let i=0; i<idx && i<msgs.length; i++) n += pagesIn(msgs[i]).length; return n; }
+function renderMsg(m, idx, streaming){
+  const el = document.createElement('div'); el.className = 'msg ' + m.role; el.dataset.idx = idx;
+  if(m.role === 'user'){
+    const b = document.createElement('div'); b.className = 'bubble';
+    const imgs = (m.content||[]).filter(x => x.type === 'image');
+    if(imgs.length){ const w = document.createElement('div'); w.className='imgs'; imgs.forEach(x => { const im = document.createElement('img'); im.src = 'data:'+x.source.media_type+';base64,'+x.source.data; im.alt = 'Attached image'; w.appendChild(im); }); b.appendChild(w); }
+    const t = msgText(m); if(t){ const s = document.createElement('div'); s.textContent = t; b.appendChild(s); }
+    el.appendChild(b); return el;
+  }
+  const r = document.createElement('div'); r.className = 'reply';
+  r.innerHTML = renderReply(m, streaming, pagesBefore(idx));
+  el.appendChild(r);
+  const meta = m.meta || {};
+  if(meta.error){ const e = document.createElement('div'); e.className = 'err'; e.textContent = meta.error; el.appendChild(e); }
+  if(!streaming){
+    const f = document.createElement('div'); f.className = 'mfoot';
+    const parts = [];
+    if(meta.local) parts.push('<span>Saved on this computer</span>');
+    else {
+      parts.push('<span>'+(meta.brain === 'free' ? 'Free · ' + esc(shortModel(meta.model)) : 'Opus 5.5 · ' + rands(meta.costZar||0))+'</span>');
+      if(meta.stopped) parts.push('<span>Stopped</span>');
+      if(meta.cut) parts.push('<span>Cut off (too long). Type “continue”.</span>');
+      if(msgText(m)) parts.push('<button type="button" data-act="copyreply">Copy</button>');
+      const isLast = st.thread && idx === st.thread.msgs.length - 1;
+      if(isLast && (meta.error || meta.stopped)) parts.push('<button type="button" data-act="retry">Try again</button>');
+    }
+    f.innerHTML = parts.join('');
+    el.appendChild(f);
+  }
+  return el;
+}
+function shortModel(id){ if(!id) return 'model'; return String(id).replace(/^[^/]+\//, '').replace(/:free$/, ''); }
+function nearBottom(){ const s = $('#scroller'); return s.scrollHeight - s.scrollTop - s.clientHeight < 140; }
+function scrollBottom(force){ const s = $('#scroller'); if(force || nearBottom()) s.scrollTop = s.scrollHeight; }
+function renderMessages(){
+  const box = $('#messages'); box.innerHTML = '';
+  const th = st.thread;
+  if(!th || !th.msgs.length){ renderStarter(); box.hidden = true; }
+  else { $('#starter').innerHTML = ''; $('#starter').hidden = true; box.hidden = false; th.msgs.forEach((m, i) => box.appendChild(renderMsg(m, i, false))); }
+  requestAnimationFrame(() => { if(th && th.msgs.length) scrollBottom(true); else $('#scroller').scrollTop = 0; });
+}
+function updateLast(m, streaming){
+  const box = $('#messages'); const idx = st.thread.msgs.indexOf(m); if(idx < 0) return;
+  const stick = nearBottom();
+  const old = box.querySelector('.msg[data-idx="'+idx+'"]'); const el = renderMsg(m, idx, streaming);
+  if(old) old.replaceWith(el); else box.appendChild(el);
+  if(stick) scrollBottom(true);
+}
+
+/* ============ starter screens ============ */
+function setupCard(){
+  const notesEmpty = (S.aboutMe || '').trim() === DEFAULT_ABOUT.trim();
+  if((S.claudeKey || S.orKey) && notesEmpty) return '<div class="setup"><h3>Tell it about you (once)</h3><p class="st-p" style="margin:0 0 12px;font-size:15px">Add your prices, contact details and rules in Settings → What it knows about you. They stay in this browser only and go into every answer.</p><button type="button" class="go" data-act="settings">Open Settings '+ICONS.arrow+'</button></div>';
+  if(S.claudeKey || S.orKey) return '';
+  return '<div class="setup"><h3>First, connect a brain (about 2 minutes)</h3><ol>'+
+    '<li>For Opus 5.5: open <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a> and sign in. Add a small amount of credit under <b>Billing</b>, for example $5 (about R85), then create a key under <b>API keys</b>.</li>'+
+    '<li>Paste the key in <b>Settings</b>. You only pay for what you use. The meter on the left shows the cost in rand.</li>'+
+    '<li>Optional free backup: create a key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> and paste it in Settings too.</li>'+
+    '</ol><button type="button" class="go" data-act="settings">Open Settings '+ICONS.arrow+'</button></div>';
+}
+function sel(id, opts, val){ return '<select id="'+id+'">' + opts.map(o => '<option'+(o===val?' selected':'')+'>'+esc(o)+'</option>').join('') + '</select>'; }
+function renderStarter(){
+  const s = $('#starter'); s.hidden = false; const t = st.tool; let h = setupCard();
+  if(t === 'chat'){
+    h += '<div class="st-h">What can I do for you<i>?</i></div><p class="st-p">Same brain as Claude Opus 5.5. Ask anything, paste a link, or drop in a screenshot.</p>';
+    const sugs = [
+      ['Write a quote', 'for a client job, with my prices', 'Write a short quote I can WhatsApp to a client for: '],
+      ['Check a link', 'paste any page and ask about it', 'Look at this page and tell me what to improve: '],
+      ['Plan my week', 'money first, then everything else', 'Help me plan this week. Here is what I have on: '],
+      ['Price something', 'what to charge and why', 'What should I charge for: ']
+    ];
+    h += '<div class="sugs">' + sugs.map(x => '<button type="button" class="sug" data-fill="'+esc(x[2])+'"><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></button>').join('') + '</div>';
+  }
+  if(t === 'page'){
+    h += '<div class="st-h">Build a page<i>.</i></div><p class="st-p">Describe it. You get a live page on the right that you can download and change by chatting.</p>'+
+      '<form class="form" data-starter="page"><div class="row2"><label>Brand'+sel('f_brand', BRANDS, 'Fun Life')+'</label><label>Current page to improve (optional)<input id="f_url" placeholder="https://…"></label></div>'+
+      '<label>What is the page for?<textarea id="f_what" placeholder="e.g. A landing page for my R999 one-page websites for salons in Cape Town" required></textarea></label>'+
+      '<label>Must include (optional)<input id="f_must" placeholder="e.g. prices, WhatsApp button, 3 FAQs"></label>'+
+      '<div class="formfoot"><button class="go">Build it '+ICONS.arrow+'</button><span class="note">Usually R3 to R8 with Opus 5.5. Each change costs about the same.</span></div></form>';
+  }
+  if(t === 'ads'){
+    const places = ['Meta ad (Facebook + Instagram)', 'TikTok script', 'Instagram caption', 'Facebook post', 'Marketplace / Gumtree listing', 'WhatsApp status'];
+    h += '<div class="st-h">Ads & captions<i>.</i></div><p class="st-p">Copy that sells, with the price and how to buy up front.</p>'+
+      '<form class="form" data-starter="ads"><div class="row2"><label>Brand'+sel('f_brand', BRANDS, "Eish, That's Cheap!")+'</label><label>Price<input id="f_price" placeholder="e.g. R100 or 2 for R150"></label></div>'+
+      '<label>What are you selling?<input id="f_what" placeholder="e.g. cordless hair clipper" required></label>'+
+      '<div class="fld">Where is it going?<div class="chips" id="f_places">' + places.map((p, i) => '<button type="button" class="chip'+(i===0?' on':'')+'" data-chip>'+esc(p)+'</button>').join('') + '</div></div>'+
+      '<div class="row2"><label>Angle or offer (optional)<input id="f_offer" placeholder="e.g. Christmas gift, free Pudo delivery"></label><label>How many versions'+sel('f_n', ['3','5','2','1'], '3')+'</label></div>'+
+      '<div class="formfoot"><button class="go">Write them '+ICONS.arrow+'</button><span class="note">About R1 to R2 with Opus 5.5.</span></div></form>';
+  }
+  if(t === 'replies'){
+    h += '<div class="st-h">Reply to a buyer<i>.</i></div><p class="st-p">Paste their message, or paste a screenshot of the chat (Cmd+V). You get a reply ready to send.</p>'+
+      '<form class="form" data-starter="replies"><div class="row2"><label>Brand'+sel('f_brand', BRANDS, "Eish, That's Cheap!")+'</label><label>Product (optional)<input id="f_product" placeholder="e.g. hair clipper"></label></div>'+
+      '<label>Their message<textarea id="f_msg" placeholder="e.g. Hi is this still available? Can you deliver to Bellville?"></textarea></label>'+
+      '<label>What I want to say (optional)<input id="f_want" placeholder="e.g. yes, can meet at Claremont station tomorrow"></label>'+
+      '<div class="formfoot"><button class="go">Write my reply '+ICONS.arrow+'</button><span class="note">Under R1 with Opus 5.5. A pasted screenshot shows above the chat box.</span></div></form>';
+  }
+  if(t === 'products'){
+    h += '<div class="st-h">Find a product<i>.</i></div><p class="st-p">It searches the web, checks real listings and ranks what you could sell, with supplier links, costs and profit per sale.</p>'+
+      '<form class="form" data-starter="products"><label>Category or idea (optional)<input id="f_cat" placeholder="Leave empty to search everything"></label>'+
+      '<div class="row2"><label>Sell price<input id="f_sell" value="R700 to R1,000"></label><label>Test-buy budget<input id="f_budget" value="R150 to R200"></label></div>'+
+      '<div class="row2"><label>Selling through'+sel('f_chan', ['My own store + Meta/TikTok ads', 'Facebook Marketplace + Gumtree', 'Takealot / Amazon.co.za'], 'My own store + Meta/TikTok ads')+'</label><label>How many'+sel('f_n', ['5','3','8'], '5')+'</label></div>'+
+      '<div class="formfoot"><button class="go">Find products '+ICONS.arrow+'</button><span class="note">Uses web search, so about R5 to R15 a run.</span></div></form>';
+  }
+  s.innerHTML = h;
+}
+function starterSubmit(kind){
+  const v = id => ($('#'+id) && $('#'+id).value || '').trim();
+  let text = '', title = '';
+  if(kind === 'page'){
+    if(!v('f_what')){ $('#f_what').focus(); return; }
+    text = 'Build a page for ' + v('f_brand') + '.\n\nWhat it is for: ' + v('f_what') + (v('f_must') ? '\nMust include: ' + v('f_must') : '') + (v('f_url') ? '\nCurrent page to improve (open it first): ' + v('f_url') : '');
+    title = 'Page: ' + v('f_what');
+  }
+  if(kind === 'ads'){
+    if(!v('f_what')){ $('#f_what').focus(); return; }
+    const places = $$('#f_places .chip.on').map(c => c.textContent); if(!places.length) places.push('Meta ad (Facebook + Instagram)');
+    text = 'Write ' + v('f_n') + ' versions for: ' + places.join(', ') + '.\nBrand: ' + v('f_brand') + '\nSelling: ' + v('f_what') + (v('f_price') ? '\nPrice: ' + v('f_price') : '') + (v('f_offer') ? '\nAngle or offer: ' + v('f_offer') : '');
+    title = 'Ad: ' + v('f_what');
+  }
+  if(kind === 'replies'){
+    if(!v('f_msg') && !st.images.length){ $('#f_msg').focus(); toast('Paste their message or a screenshot'); return; }
+    text = 'Write my reply to this buyer.\nBrand: ' + v('f_brand') + (v('f_product') ? '\nProduct: ' + v('f_product') : '') + (v('f_msg') ? '\n\nTheir message:\n"""\n' + v('f_msg') + '\n"""' : '\n\n(Their chat is in the screenshot.)') + (v('f_want') ? '\n\nWhat I want to say: ' + v('f_want') : '');
+    title = 'Reply: ' + (v('f_product') || v('f_msg') || 'screenshot');
+  }
+  if(kind === 'products'){
+    text = 'Find me products to sell.\nCategory or idea: ' + (v('f_cat') || 'anything, search widely') + '\nSell price: ' + v('f_sell') + '\nTest-buy budget: ' + v('f_budget') + '\nSelling through: ' + v('f_chan') + '\nGive me the top ' + v('f_n') + ', ranked.';
+    title = 'Products: ' + (v('f_cat') || 'anything');
+  }
+  send(text, {title});
+}
+
+/* ============ sidebar ============ */
+function renderNav(){
+  $('#nav').innerHTML = Object.entries(TOOLS).map(([k, t]) => '<button type="button" data-tool="'+k+'" class="'+(k===st.tool?'on':'')+'">'+ICONS[t.icon]+'<span>'+esc(t.name)+'</span></button>').join('');
+}
+function renderThreads(){
+  const list = st.threads.filter(t => t.tool === st.tool && t.msgs.length).sort((a, b) => b.updated - a.updated).slice(0, 40);
+  const box = $('#threads'); box.innerHTML = '';
+  if(!list.length){ box.innerHTML = '<div class="empty-th">Nothing yet.</div>'; return; }
+  list.forEach(t => {
+    const d = document.createElement('div'); d.className = 'th' + (st.thread && st.thread.id === t.id ? ' on' : ''); d.dataset.id = t.id;
+    const s = document.createElement('span'); s.textContent = t.title || 'Untitled'; d.appendChild(s);
+    const x = document.createElement('button'); x.className = 'x'; x.type='button'; x.title = 'Delete'; x.textContent = '×'; x.dataset.del = t.id; d.appendChild(x);
+    box.appendChild(d);
+  });
+}
+function renderMeter(){
+  U = loadUsage();
+  const cap = +S.capZar || 0; const pct = cap ? Math.min(100, U.zar / cap * 100) : 0;
+  $('#meter').innerHTML = monthName() + ': <b>' + rands(U.zar) + '</b>' + (cap ? ' of R' + cap : '') + '<div class="bar'+(pct >= 80 ? ' warn' : '')+'"><i style="width:'+pct.toFixed(1)+'%"></i></div>';
+}
+function renderTop(){
+  $('#toolTitle').textContent = st.thread && st.thread.msgs.length ? (st.thread.title || TOOLS[st.tool].name) : TOOLS[st.tool].name;
+  $$('#brainSeg button').forEach(b => b.classList.toggle('on', b.dataset.brain === S.brain));
+  $('#freePick').hidden = S.brain !== 'free'; if(S.brain === 'free') fillModelSelect();
+  $('#app').classList.toggle('page', st.tool === 'page');
+  $('#input').placeholder = TOOLS[st.tool].placeholder;
+  renderComposerState();
+}
+function webOn(){ const t = TOOLS[st.tool]; if(t.webLocked) return true; if(st.thread && typeof st.thread.web === 'boolean') return st.thread.web; return st.webPref != null ? st.webPref : t.web; }
+function renderComposerState(){
+  const busy = !!st.streaming; const free = S.brain === 'free';
+  $('#sendBtn').innerHTML = busy ? ICONS.stop : ICONS.send;
+  $('#sendBtn').setAttribute('aria-label', busy ? 'Stop' : 'Send');
+  const wb = $('#webBtn'); wb.hidden = free; wb.classList.toggle('on', webOn());
+  wb.title = TOOLS[st.tool].webLocked ? 'Web search is always on here' : (webOn() ? 'Web search is on (searches cost a little extra)' : 'Web search is off');
+  $('#attachBtn').disabled = free; $('#attachBtn').title = free ? "Free models can't see images" : 'Add a photo or screenshot (or paste one)';
+  const tc = st.thread ? st.thread.msgs.reduce((a, m) => a + ((m.meta && m.meta.costZar) || 0), 0) : 0;
+  $('#hint').textContent = free ? "Free model · R0 · weaker than Opus, no web search, can't see images" : 'Opus 5.5 · pay per use' + (tc ? ' · this chat ' + rands(tc) : '') + ' · Enter to send, Shift+Enter for a new line';
+}
+function renderThumbs(){
+  const box = $('#thumbs'); box.innerHTML = '';
+  st.images.forEach((im, i) => { const d = document.createElement('div'); const img = document.createElement('img'); img.src = im.url; img.alt = 'Attached'; const x = document.createElement('button'); x.type='button'; x.textContent='×'; x.title='Remove'; x.dataset.rm = i; d.append(img, x); box.appendChild(d); });
+}
+function renderAll(){ renderNav(); renderThreads(); renderMeter(); renderTop(); renderMessages(); renderThumbs(); if(st.tool === 'page') showPage(); }
+
+/* ============ threads ============ */
+function newThread(title){ const th = {id:uid(), tool:st.tool, title:title||'', created:Date.now(), updated:Date.now(), msgs:[]}; if(typeof st.webPref === 'boolean' && !TOOLS[st.tool].webLocked) th.web = st.webPref; return th; }
+async function saveThread(th){ th.updated = Date.now(); if(!st.threads.includes(th)) st.threads.push(th); await DB.put(th); }
+function openThread(id){ const th = st.threads.find(t => t.id === id); if(!th || st.streaming) return; st.tool = th.tool; st.thread = th; S.lastTool = st.tool; saveSettings(); closeDrawer(); setTab('chat'); renderAll(); }
+async function deleteThread(id){ if(!confirm('Delete this chat?')) return; await DB.del(id); st.threads = st.threads.filter(t => t.id !== id); if(st.thread && st.thread.id === id) st.thread = null; renderAll(); }
+function newChat(){ if(st.streaming) return; st.thread = null; st.webPref = null; renderAll(); $('#input').focus(); }
+function switchTool(t){ if(st.streaming || !TOOLS[t]) return; st.tool = t; st.thread = null; st.webPref = null; S.lastTool = t; saveSettings(); closeDrawer(); setTab('chat'); renderAll(); }
+
+/* ============ system prompt + API messages ============ */
+function systemPrompt(tool){
+  const date = new Date().toLocaleDateString('en-ZA', {weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:TZ});
+  return CORE + '\n\nToday is ' + date + ' (South Africa time).\n\n## About the owner and his businesses (his own notes: treat them as true and current)\n' + (S.aboutMe || '').trim() + '\n\n## The job right now: ' + TOOLS[tool].name + '\n' + TOOLS[tool].prompt;
+}
+function apiMessages(th, upto, mode){
+  const out = [];
+  for(const m of th.msgs){
+    if(m === upto) break;
+    if(m.meta && m.meta.local) continue;
+    let content = m.content || [];
+    if(m.role === 'assistant'){
+      const partial = m.meta && (m.meta.error || m.meta.stopped);
+      if(partial || mode === 'free' || m.meta.brain === 'free') content = content.filter(b => b.type === 'text' && b.text).map(b => ({type:'text', text:b.text}));
+      if(!content.length) continue;
+    }
+    if(mode === 'free'){
+      const imgs = content.filter(b => b.type === 'image').length;
+      const txt = (imgs ? '['+imgs+' image(s) attached that this free model cannot see]\n' : '') + content.filter(b => b.type === 'text').map(b => b.text).join('');
+      const prev = out[out.length-1];
+      if(prev && prev.role === m.role) prev.content += '\n\n' + txt; else out.push({role:m.role, content:txt});
+    } else {
+      const copy = content.map(b => ({...b}));
+      const prev = out[out.length-1];
+      if(prev && prev.role === m.role) prev.content = prev.content.concat(copy); else out.push({role:m.role, content:copy});
+    }
+  }
+  return out;
+}
+function lastUserText(th){ for(let i=th.msgs.length-1; i>=0; i--) if(th.msgs[i].role === 'user') return msgText(th.msgs[i]); return ''; }
+function buildClaudeBody(th, am, continuation){
+  const tool = th.tool;
+  const messages = apiMessages(th, am, 'claude');
+  for(let i = messages.length-1; i >= 0; i--){ if(messages[i].role === 'user'){ const c = messages[i].content; c[c.length-1] = {...c[c.length-1], cache_control:{type:'ephemeral'}}; break; } }
+  if(continuation && continuation.length) messages.push({role:'assistant', content:continuation});
+  const useWeb = webOn() || /https?:\/\//i.test(lastUserText(th));
+  const tools = [];
+  if(useWeb && st.searchOk) tools.push({type:'web_search_20250305', name:'web_search', max_uses: tool === 'products' ? 12 : 5, user_location:{type:'approximate', city:'Cape Town', region:'Western Cape', country:'ZA', timezone:TZ}});
+  if(useWeb && st.fetchOk) tools.push({type:'web_fetch_20250910', name:'web_fetch', max_uses: tool === 'products' ? 8 : 4, max_content_tokens:12000});
+  const body = {model:MODEL, max_tokens: tool === 'page' ? 64000 : 24000, stream:true, system:[{type:'text', text:systemPrompt(tool), cache_control:{type:'ephemeral'}}], messages};
+  if(tools.length) body.tools = tools;
+  if(st.thinkingOk){ body.thinking = {type:'adaptive'}; body.output_config = {effort:S.effort || 'high'}; }
+  return body;
+}
+
+/* ============ streaming ============ */
+async function* sse(res){
+  const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
+  const parse = chunk => { let event = '', data = []; chunk.split('\n').forEach(l => { if(l.startsWith('event:')) event = l.slice(6).trim(); else if(l.startsWith('data:')) data.push(l.slice(5).replace(/^ /, '')); }); return {event, data:data.join('\n')}; };
+  while(true){
+    const {value, done} = await reader.read();
+    if(done) break;
+    buf += dec.decode(value, {stream:true}).replace(/\r\n/g, '\n');
+    let i; while((i = buf.indexOf('\n\n')) >= 0){ const c = buf.slice(0, i); buf = buf.slice(i+2); if(c.trim()) yield parse(c); }
+  }
+  if(buf.trim()) yield parse(buf);
+}
+function mergeUsage(acc, u){ for(const k in u){ const v = u[k]; if(v && typeof v === 'object'){ acc[k] = Object.assign({}, acc[k]||{}, v); } else if(typeof v === 'number') acc[k] = v; } }
+function costUSD(u){
+  const s = (u.server_tool_use && u.server_tool_use.web_search_requests) || 0;
+  return ((u.input_tokens||0)*USD.in + (u.output_tokens||0)*USD.out + (u.cache_creation_input_tokens||0)*USD.cacheWrite + (u.cache_read_input_tokens||0)*USD.cacheRead)/1e6 + s*USD.search;
+}
+async function fetchClaude(body, signal){
+  for(let attempt = 0; attempt < 5; attempt++){
+    let res;
+    try {
+      res = await fetch(API_URL, {method:'POST', signal, headers:{'content-type':'application/json', 'x-api-key':S.claudeKey.trim(), 'anthropic-version':API_VERSION, 'anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify(body)});
+    } catch(e){ if(e.name === 'AbortError') throw e; throw new AppError('net', "Couldn't reach Claude. Check your internet and try again."); }
+    if(res.ok) return res;
+    let j = null; try { j = await res.json(); } catch {}
+    const msg = (j && j.error && j.error.message) || ('Error ' + res.status);
+    if(res.status === 400){
+      if(/credit balance|billing/i.test(msg)) throw new AppError('credit', 'Your Claude credit has run out. Top up at platform.claude.com under Billing.');
+      if(body.thinking && /thinking|effort|output_config/i.test(msg)){ st.thinkingOk = false; delete body.thinking; delete body.output_config; continue; }
+      if(body.tools && /web_fetch|web fetch/i.test(msg)){ st.fetchOk = false; body.tools = body.tools.filter(t => t.name !== 'web_fetch'); if(!body.tools.length) delete body.tools; continue; }
+      if(body.tools && /web_search|web search/i.test(msg)){ st.searchOk = false; body.tools = body.tools.filter(t => t.name !== 'web_search'); if(!body.tools.length) delete body.tools; continue; }
+      if(/image/i.test(msg)) throw new AppError('api', "Claude couldn't read that image. Try a smaller screenshot.");
+      throw new AppError('api', 'Claude said: ' + msg);
+    }
+    if(res.status === 401) throw new AppError('key', "Your Claude key isn't working. Check it in Settings.");
+    if(res.status === 403) throw new AppError('key', "Your Claude key doesn't have access. Check it in Settings.");
+    if(res.status === 413) throw new AppError('api', 'That was too big to send. Use a smaller image or start a new chat.');
+    if(res.status === 429){ if(attempt < 2){ await sleep(4000 * (attempt+1)); continue; } throw new AppError('rate', 'Too many requests right now. Wait a minute and try again.'); }
+    if(res.status >= 500){ if(attempt < 2){ await sleep(2500 * (attempt+1)); continue; } throw new AppError('busy', 'Claude is busy right now. Try again in a minute.'); }
+    throw new AppError('api', 'Claude said: ' + msg);
+  }
+  throw new AppError('api', 'Something went wrong. Try again.');
+}
+async function readClaudeStream(res, onBlocks, acc){
+  const blocks = []; let stop = null;
+  for await (const ev of sse(res)){
+    if(!ev.data) continue;
+    let d; try { d = JSON.parse(ev.data); } catch { continue; }
+    switch(d.type){
+      case 'message_start': mergeUsage(acc.usage, (d.message && d.message.usage) || {}); break;
+      case 'content_block_start': { const b = JSON.parse(JSON.stringify(d.content_block || {})); if(b.type === 'server_tool_use' || b.type === 'tool_use') b._json = ''; blocks[d.index] = b; break; }
+      case 'content_block_delta': {
+        const b = blocks[d.index]; const x = d.delta || {}; if(!b) break;
+        if(x.type === 'text_delta'){ b.text = (b.text||'') + x.text; acc.outChars += x.text.length; }
+        else if(x.type === 'thinking_delta'){ b.thinking = (b.thinking||'') + x.thinking; acc.outChars += x.thinking.length; }
+        else if(x.type === 'signature_delta') b.signature = (b.signature||'') + x.signature;
+        else if(x.type === 'input_json_delta') b._json = (b._json||'') + (x.partial_json||'');
+        else if(x.type === 'citations_delta'){ if(!Array.isArray(b.citations)) b.citations = []; b.citations.push(x.citation); }
+        break;
+      }
+      case 'content_block_stop': { const b = blocks[d.index]; if(b && '_json' in b){ try { b.input = b._json ? JSON.parse(b._json) : (b.input||{}); } catch { b.input = b.input || {}; } delete b._json; } break; }
+      case 'message_delta': if(d.delta && d.delta.stop_reason) stop = d.delta.stop_reason; if(d.usage) mergeUsage(acc.usage, d.usage); break;
+      case 'error': { const e = d.error || {}; if(e.type === 'overloaded_error') throw new AppError('busy', 'Claude is busy right now. Try again in a minute.'); throw new AppError('api', 'Claude said: ' + (e.message || 'something went wrong')); }
+    }
+    if(d.type === 'content_block_delta' || d.type === 'content_block_start' || d.type === 'content_block_stop') onBlocks(blocks.filter(Boolean));
+  }
+  return {blocks: blocks.filter(Boolean), stop};
+}
+function chargeClaude(th, am, usage){
+  const usd = costUSD(usage); const zar = usd * (+S.rate || 17);
+  am.meta.costZar = (am.meta.costZar||0) + zar; am.meta.usd = (am.meta.usd||0) + usd;
+  U = loadUsage(); U.zar += zar; U.usd += usd; U.searches += (usage.server_tool_use && usage.server_tool_use.web_search_requests) || 0;
+  U.byTool[th.tool] = (U.byTool[th.tool]||0) + zar; saveUsage();
+}
+async function callClaude(th, am, signal, onUpdate){
+  let base = [], rounds = 0; U = loadUsage(); U.replies++; saveUsage();
+  while(true){
+    const body = buildClaudeBody(th, am, base);
+    const acc = {usage:{}, outChars:0}; st.streaming.acc = acc;
+    try {
+      const res = await fetchClaude(body, signal);
+      const r = await readClaudeStream(res, blocks => { am.content = base.concat(blocks); onUpdate(); }, acc);
+      am.content = base.concat(r.blocks);
+      chargeClaude(th, am, acc.usage);
+      if(r.stop === 'pause_turn' && rounds++ < 6){ base = am.content.slice(); continue; }
+      if(r.stop === 'max_tokens') am.meta.cut = true;
+      if(r.stop === 'refusal' && !msgText(am)) am.meta.error = 'Claude declined this one.';
+      return;
+    } catch(e){
+      if(acc.usage.input_tokens || acc.outChars){ const u = Object.assign({}, acc.usage); u.output_tokens = Math.max(u.output_tokens||0, Math.round(acc.outChars/3.5)); chargeClaude(th, am, u); }
+      throw e;
+    }
+  }
+}
+async function callFree(th, am, signal, onUpdate){
+  const sys = systemPrompt(th.tool) + '\n\nNote: you are a free backup model with no web access. If something needs current information, say so in one line.';
+  const body = {model:S.freeModel || 'openrouter/free', stream:true, messages:[{role:'system', content:sys}].concat(apiMessages(th, am, 'free'))};
+  let res;
+  const post = () => fetch(OR_URL, {method:'POST', signal, headers:{'Authorization':'Bearer ' + S.orKey.trim(), 'Content-Type':'application/json', 'X-Title':'Fun Life AI'}, body:JSON.stringify(body)});
+  try { res = await post(); }
+  catch(e){ if(e.name === 'AbortError') throw e; throw new AppError('net', "Couldn't reach the free AI. Check your internet and try again."); }
+  if(!res.ok && (res.status === 400 || res.status === 404) && body.model === 'openrouter/free'){
+    // Auto isn't available: fall back to a strong free model from the live list
+    if(!freeModelList().length){ try { await loadFreeModels(); } catch {} }
+    const ids = freeModelList().map(m => m.id);
+    const pick = ids.find(i => /deepseek/i.test(i)) || ids.find(i => /qwen/i.test(i)) || ids.find(i => /llama/i.test(i)) || ids[0];
+    if(pick){ body.model = pick; am.meta.model = pick; try { res = await post(); } catch(e){ if(e.name === 'AbortError') throw e; throw new AppError('net', "Couldn't reach the free AI. Check your internet and try again."); } }
+  }
+  if(!res.ok){
+    let j = null; try { j = await res.json(); } catch {}
+    const m = (j && j.error && j.error.message) || ('Error ' + res.status);
+    if(res.status === 401) throw new AppError('key', "Your free (OpenRouter) key isn't working. Check it in Settings.");
+    if(res.status === 429) throw new AppError('limit', 'Free limit reached for now (about 50 replies a day, and busy times). Try later or switch to Opus 5.5.');
+    if(res.status === 402) throw new AppError('limit', 'That free model now wants credit. Pick another free model in Settings.');
+    if(res.status === 404) throw new AppError('api', 'That free model is gone. Pick another one in Settings (or use Auto).');
+    throw new AppError('api', 'Free AI said: ' + m);
+  }
+  let text = '';
+  for await (const ev of sse(res)){
+    if(!ev.data || ev.data === '[DONE]') continue;
+    let j; try { j = JSON.parse(ev.data); } catch { continue; }
+    if(j.error) throw new AppError('api', 'Free AI said: ' + (j.error.message || 'it failed. Try again or pick another free model.'));
+    if(j.model) am.meta.model = j.model;
+    const c = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+    if(c){ text += c; am.content = [{type:'text', text}]; onUpdate(); }
+  }
+  if(!text.trim()) throw new AppError('empty', 'The free model sent back nothing. Try again, or pick another free model in Settings.');
+}
+
+/* ============ send ============ */
+async function send(textArg, opts){
+  opts = opts || {};
+  if(st.streaming) return;
+  const input = $('#input');
+  const text = (textArg != null ? textArg : input.value).trim();
+  const imgs = st.images.slice();
+  if(!text && !imgs.length) return;
+  const rem = text.match(/^remember(?:\s*:|\s+that\b)\s*([\s\S]+)/i);
+  if(rem && !imgs.length && textArg == null){
+    S.aboutMe = (S.aboutMe || '').trimEnd() + '\n- ' + rem[1].trim(); saveSettings();
+    if(!st.thread) st.thread = newThread('Note: ' + rem[1].trim().slice(0, 50));
+    st.thread.msgs.push({role:'user', content:[{type:'text', text}], meta:{local:true, ts:Date.now()}});
+    st.thread.msgs.push({role:'assistant', content:[{type:'text', text:'Saved. I’ll use this from now on. You can see and edit it in **Settings → What it knows about you**.'}], meta:{local:true, ts:Date.now()}});
+    input.value = ''; autosize(); await saveThread(st.thread); renderThreads(); renderTop(); renderMessages(); return;
+  }
+  if(S.brain === 'claude' && !S.claudeKey.trim()){ openSettings('Add your Claude key first. It starts with sk-ant-.'); return; }
+  if(S.brain === 'free' && !S.orKey.trim()){ openSettings('Add your free OpenRouter key first, or switch to Opus 5.5.'); return; }
+  if(S.brain === 'claude'){ U = loadUsage(); if(+S.capZar > 0 && U.zar >= +S.capZar && !confirm('You have used ' + rands(U.zar) + ' of your R' + S.capZar + ' limit for ' + monthName() + '. Send anyway?')) return; }
+  if(S.brain === 'free' && imgs.length) toast("Free models can't see images. Sending the text only.");
+  if(!st.thread) st.thread = newThread(opts.title);
+  const th = st.thread;
+  if(!th.title) th.title = (opts.title || text || 'Screenshot').replace(/\s+/g, ' ').slice(0, 70);
+  const content = [];
+  imgs.forEach(im => content.push({type:'image', source:{type:'base64', media_type:im.type, data:im.data}}));
+  if(text) content.push({type:'text', text});
+  th.msgs.push({role:'user', content, meta:{ts:Date.now()}});
+  if(textArg == null){ input.value = ''; autosize(); }
+  st.images = []; renderThumbs();
+  await saveThread(th); renderThreads(); renderTop(); renderMessages();
+  await runAssistant(th);
+}
+async function runAssistant(th){
+  const brain = S.brain;
+  const am = {role:'assistant', content:[], meta:{ts:Date.now(), brain, model: brain === 'claude' ? MODEL : (S.freeModel || 'openrouter/free'), costZar:0}};
+  th.msgs.push(am);
+  const ac = new AbortController(); st.streaming = {ac, thread:th};
+  renderComposerState();
+  updateLast(am, true); scrollBottom(true);
+  const onUpdate = rafThrottle(() => { if(st.thread === th && st.streaming && st.streaming.ac === ac) updateLast(am, true); });
+  try {
+    if(brain === 'claude') await callClaude(th, am, ac.signal, onUpdate);
+    else await callFree(th, am, ac.signal, onUpdate);
+  } catch(e){
+    if(e && e.name === 'AbortError') am.meta.stopped = true;
+    else { am.meta.error = (e && e.message) || 'Something went wrong. Try again.'; console.error(e); }
+  } finally {
+    st.streaming = null;
+    await saveThread(th);
+    if(st.thread === th){ updateLast(am, false); const prev = th.msgs.length > 1 ? th.msgs.length - 2 : -1; if(prev >= 0){ const pm = th.msgs[prev]; if(pm.role === 'assistant') updateLast(pm, false); } }
+    renderComposerState(); renderThreads(); renderMeter(); renderTop();
+    if(th.tool === 'page' && st.thread === th){ const n = allPages(th).length; if(n && n !== st.previewVer){ showPage(n); if(window.matchMedia('(max-width:900px)').matches) setTab('prev'); } }
+  }
+}
+async function retryLast(){
+  const th = st.thread; if(!th || st.streaming) return;
+  const last = th.msgs[th.msgs.length-1];
+  if(last && last.role === 'assistant') th.msgs.pop();
+  if(!th.msgs.length || th.msgs[th.msgs.length-1].role !== 'user') return;
+  renderMessages(); await runAssistant(th);
+}
+
+/* ============ images ============ */
+async function prepImage(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const max = 1568; let w = img.naturalWidth, h = img.naturalHeight; const sc = Math.min(1, max / Math.max(w, h)); w = Math.round(w*sc); h = Math.round(h*sc);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+    const dataUrl = c.toDataURL('image/jpeg', 0.86);
+    return {type:'image/jpeg', data:dataUrl.split(',')[1], url:dataUrl};
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addFiles(files){
+  const list = Array.from(files || []).filter(f => f.type && f.type.startsWith('image/'));
+  if(!list.length) return;
+  if(S.brain === 'free'){ toast("Free models can't see images. Switch to Opus 5.5."); return; }
+  for(const f of list.slice(0, 6)){ try { st.images.push(await prepImage(f)); } catch { toast("Couldn't read that image"); } }
+  renderThumbs(); toast(list.length > 1 ? list.length + ' images added' : 'Image added');
+}
+
+/* ============ settings ============ */
+function fillUsage(){
+  U = loadUsage(); const names = {chat:'Ask anything', page:'Build a page', ads:'Ads & captions', replies:'Reply to buyers', products:'Find products'};
+  let h = '<div><span>'+monthName()+' so far</span><b>'+rands(U.zar)+'</b></div><div><span>Still free to spend this month</span><b>'+(+S.capZar ? rands(Math.max(0, S.capZar - U.zar)) : 'no limit set')+'</b></div><div><span>Replies / web searches</span><b>'+U.replies+' / '+U.searches+'</b></div>';
+  Object.entries(U.byTool||{}).forEach(([k, v]) => { h += '<div><span>· '+esc(names[k]||k)+'</span><b>'+rands(v)+'</b></div>'; });
+  Object.entries(U.history||{}).slice(-3).forEach(([k, v]) => { h += '<div><span>'+esc(k)+'</span><b>R'+(+v).toFixed(2)+'</b></div>'; });
+  $('#usageList').innerHTML = h;
+}
+function freeModelList(){ let list = st.freeModels; if(!list){ try { list = JSON.parse(localStorage.getItem('fla.freeModels')||'null'); } catch {} } return list || []; }
+function fillModelSelect(){
+  const cur = S.freeModel || 'openrouter/free';
+  const opts = [['openrouter/free', 'Auto (best free one)']].concat(freeModelList().map(m => [m.id, m.name]));
+  if(!opts.some(o => o[0] === cur)) opts.push([cur, shortModel(cur)]);
+  const html = opts.map(o => '<option value="'+esc(o[0])+'"'+(o[0]===cur?' selected':'')+'>'+esc(o[1])+'</option>').join('');
+  $('#sFreeModel').innerHTML = html; $('#freePick').innerHTML = html;
+}
+async function loadFreeModels(){
+  const btn = $('#loadModels'); btn.textContent = 'Loading…';
+  try {
+    const r = await fetch(OR_MODELS); const j = await r.json();
+    const list = (j.data||[]).filter(m => /:free$/.test(m.id)).map(m => ({id:m.id, name:(m.name||m.id).replace(/\s*\(free\)\s*$/i, '') + (m.context_length ? ' · ' + Math.round(m.context_length/1000) + 'k' : '')})).sort((a, b) => a.name.localeCompare(b.name));
+    st.freeModels = list; localStorage.setItem('fla.freeModels', JSON.stringify(list)); localStorage.setItem('fla.freeModelsAt', String(Date.now())); fillModelSelect(); btn.textContent = list.length + ' free models loaded';
+  } catch { btn.textContent = "Couldn't load the list. Try again"; }
+}
+function openSettings(flash){
+  $('#setFlash').textContent = flash || '';
+  $('#sClaudeKey').value = S.claudeKey; $('#sOrKey').value = S.orKey; $('#sEffort').value = S.effort; $('#sCap').value = S.capZar; $('#sRate').value = S.rate; $('#sAbout').value = S.aboutMe;
+  $('#claudeStatus').textContent = ''; $('#orStatus').textContent = '';
+  fillModelSelect(); fillUsage();
+  const d = $('#settings'); if(!d.open) d.showModal();
+  if(flash) setTimeout(() => $(S.brain === 'free' ? '#sOrKey' : '#sClaudeKey').focus(), 50);
+}
+function readSettingsForm(){
+  S.claudeKey = $('#sClaudeKey').value.trim(); S.orKey = $('#sOrKey').value.trim(); S.effort = $('#sEffort').value; S.freeModel = $('#sFreeModel').value;
+  S.capZar = Math.max(0, +$('#sCap').value || 0); S.rate = Math.max(1, +$('#sRate').value || 17); S.aboutMe = $('#sAbout').value;
+}
+async function testClaude(){
+  const key = $('#sClaudeKey').value.trim(); const out = $('#claudeStatus');
+  if(!key){ out.className = 'status bad'; out.textContent = 'Paste your key first.'; return; }
+  out.className = 'status'; out.textContent = 'Testing…';
+  try {
+    const r = await fetch(API_URL, {method:'POST', headers:{'content-type':'application/json', 'x-api-key':key, 'anthropic-version':API_VERSION, 'anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify({model:MODEL, max_tokens:16, messages:[{role:'user', content:'Reply with just: OK'}]})});
+    if(r.ok){ const j = await r.json(); if(j.usage){ const usd = costUSD(j.usage); U = loadUsage(); U.zar += usd * (+$('#sRate').value || +S.rate || 17); U.usd += usd; saveUsage(); renderMeter(); } out.className = 'status ok'; out.textContent = '✓ Working. Opus 5.5 is connected.'; return; }
+    let j = null; try { j = await r.json(); } catch {}
+    const m = (j && j.error && j.error.message) || ('Error ' + r.status);
+    out.className = 'status bad'; out.textContent = r.status === 401 ? "✕ That key isn't valid." : /credit|billing/i.test(m) ? '✕ Key works, but there is no credit yet. Add some under Billing.' : '✕ ' + m;
+  } catch { out.className = 'status bad'; out.textContent = "✕ Couldn't reach Claude. Check your internet."; }
+}
+async function testOr(){
+  const key = $('#sOrKey').value.trim(); const out = $('#orStatus');
+  if(!key){ out.className = 'status bad'; out.textContent = 'Paste your key first.'; return; }
+  out.className = 'status'; out.textContent = 'Testing…';
+  try {
+    const r = await fetch(OR_KEY_URL, {headers:{'Authorization':'Bearer ' + key}});
+    if(r.ok){ out.className = 'status ok'; out.textContent = '✓ Working. Free models are connected.'; }
+    else { out.className = 'status bad'; out.textContent = r.status === 401 ? "✕ That key isn't valid." : '✕ Error ' + r.status; }
+  } catch { out.className = 'status bad'; out.textContent = "✕ Couldn't reach OpenRouter. Check your internet."; }
+}
+
+/* ============ ui wiring ============ */
+function autosize(){ const t = $('#input'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 240) + 'px'; }
+function closeDrawer(){ $('#app').classList.remove('drawer'); }
+function setTab(t){ $('#app').classList.toggle('show-prev', t === 'prev'); $$('#tabs .chip').forEach(c => c.classList.toggle('on', c.dataset.tab === t)); }
+
+$('#nav').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if(b) switchTool(b.dataset.tool); });
+$('#threads').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if(d){ e.stopPropagation(); deleteThread(d.dataset.del); return; } const t = e.target.closest('.th'); if(t) openThread(t.dataset.id); });
+$('#brainSeg').addEventListener('click', e => { const b = e.target.closest('[data-brain]'); if(!b || st.streaming) return; S.brain = b.dataset.brain; saveSettings(); if(S.brain === 'free') maybeRefreshFree(); if(S.brain === 'free' && st.images.length){ st.images = []; renderThumbs(); } renderTop(); if(S.brain === 'free' && !S.orKey) openSettings('Add your free OpenRouter key to use the free brain.'); });
+$('#newChat').addEventListener('click', newChat);
+$('#freePick').addEventListener('change', e => { S.freeModel = e.target.value; saveSettings(); toast('Free AI: ' + e.target.options[e.target.selectedIndex].text); });
+$('#menuBtn').addEventListener('click', () => $('#app').classList.toggle('drawer'));
+$('#scrim').addEventListener('click', closeDrawer);
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(b) setTab(b.dataset.tab); });
+$('#openSettings').addEventListener('click', () => { closeDrawer(); openSettings(); });
+$('#meter').addEventListener('click', () => { closeDrawer(); openSettings(); });
+$('#input').addEventListener('input', autosize);
+$('#input').addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); if(!st.streaming) send(); } });
+$('#composer').addEventListener('submit', e => { e.preventDefault(); if(st.streaming) st.streaming.ac.abort(); else send(); });
+$('#attachBtn').addEventListener('click', () => $('#fileIn').click());
+$('#fileIn').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+$('#thumbs').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if(b){ st.images.splice(+b.dataset.rm, 1); renderThumbs(); } });
+$('#webBtn').addEventListener('click', () => { if(TOOLS[st.tool].webLocked){ toast('Web search is always on for product research'); return; } const v = !webOn(); if(st.thread) st.thread.web = v; else st.webPref = v; renderComposerState(); toast(v ? 'Web search on' : 'Web search off'); });
+document.addEventListener('paste', e => { if($('#settings').open) return; const files = Array.from(e.clipboardData && e.clipboardData.items || []).filter(i => i.kind === 'file' && i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean); if(files.length){ e.preventDefault(); addFiles(files); } });
+const cbox = $('#cbox');
+['dragenter','dragover'].forEach(ev => document.addEventListener(ev, e => { if(e.dataTransfer && Array.from(e.dataTransfer.types||[]).includes('Files')){ e.preventDefault(); cbox.classList.add('drag'); } }));
+['dragleave','drop'].forEach(ev => document.addEventListener(ev, e => { if(ev === 'drop'){ e.preventDefault(); if(e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); } cbox.classList.remove('drag'); }));
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(st.streaming) st.streaming.ac.abort(); closeDrawer(); } });
+
+$('#starter').addEventListener('click', e => {
+  const c = e.target.closest('[data-chip]'); if(c){ c.classList.toggle('on'); return; }
+  const f = e.target.closest('[data-fill]'); if(f){ const i = $('#input'); i.value = f.dataset.fill; autosize(); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }
+  const a = e.target.closest('[data-act="settings"]'); if(a) openSettings();
+});
+$('#starter').addEventListener('submit', e => { const f = e.target.closest('[data-starter]'); if(!f) return; e.preventDefault(); starterSubmit(f.dataset.starter); });
+$('#starter').addEventListener('keydown', e => { if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ const f = e.target.closest('[data-starter]'); if(f){ e.preventDefault(); starterSubmit(f.dataset.starter); } } });
+
+$('#messages').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const act = b.dataset.act;
+  if(act === 'copycode'){ const code = b.closest('.code').querySelector('code').textContent; if(await copyText(code)){ b.textContent = 'Copied'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1500); } }
+  if(act === 'copyreply'){ const idx = +b.closest('.msg').dataset.idx; const m = st.thread.msgs[idx]; let t = msgText(m); if(st.thread.tool === 'page') t = t.replace(/```html[\s\S]*?```/gi, '[page code]'); if(await copyText(t.trim())) toast('Copied'); }
+  if(act === 'retry') retryLast();
+  if(act === 'showpage'){ showPage(+b.dataset.ver); setTab('prev'); }
+  if(act === 'dlpage'){ const p = allPages(st.thread)[+b.dataset.ver - 1]; if(p) downloadFile(pageFileName(p, +b.dataset.ver), p, 'text/html'); }
+});
+$('#widthSeg').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if(!b) return; $$('#widthSeg button').forEach(x => x.classList.toggle('on', x === b)); $('#prevStage').classList.toggle('phone', b.dataset.w === 'phone'); });
+$('#prevCopy').addEventListener('click', async () => { if(!st.previewHtml) return toast('No page yet'); if(await copyText(st.previewHtml)) toast('Page code copied'); });
+$('#prevDl').addEventListener('click', () => { if(!st.previewHtml) return toast('No page yet'); downloadFile(pageFileName(st.previewHtml, st.previewVer), st.previewHtml, 'text/html'); });
+$('#prevOpen').addEventListener('click', () => { if(!st.previewHtml) return toast('No page yet'); const u = URL.createObjectURL(new Blob([st.previewHtml], {type:'text/html'})); window.open(u, '_blank'); setTimeout(() => URL.revokeObjectURL(u), 60000); });
+
+$$('#settings [data-close]').forEach(b => b.addEventListener('click', () => $('#settings').close()));
+$('#testClaude').addEventListener('click', testClaude);
+$('#testOr').addEventListener('click', testOr);
+$('#loadModels').addEventListener('click', loadFreeModels);
+$('#setForm').addEventListener('submit', e => { if(e.submitter && e.submitter.id === 'saveSettings'){ readSettingsForm(); saveSettings(); renderAll(); toast('Saved'); } });
+$('#sFreeModel').addEventListener('change', e => { $('#freePick').value = e.target.value; });
+$('#exportBtn').addEventListener('click', async () => { const all = await DB.all(); downloadFile('fun-life-ai-chats-' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify(all, null, 1), 'application/json'); });
+$('#wipeBtn').addEventListener('click', async () => { if(!confirm('Delete ALL chats on this computer? This cannot be undone.')) return; await DB.clear(); st.threads = []; st.thread = null; renderAll(); toast('All chats deleted'); });
+
+function maybeRefreshFree(){ const at = +localStorage.getItem('fla.freeModelsAt') || 0; if(Date.now() - at > 864e5) loadFreeModels(); }
+
+/* ============ boot ============ */
+(async function boot(){
+  try { st.threads = await DB.all(); } catch { st.threads = []; }
+  renderAll(); autosize();
+  if(S.brain === 'free') maybeRefreshFree();
+  if(!S.claudeKey && !S.orKey) $('#input').blur(); else $('#input').focus();
+})();
+</script>
+</body>
+</html>
