@@ -214,6 +214,13 @@ legend{padding:0 6px;font:700 15px var(--fd)}
 .keyrow input{flex:1;min-width:0}
 .status{font-size:12.5px;min-height:18px}
 .status.ok{color:var(--ok)}.status.bad{color:#ff8a91}
+.conn{font:600 12px var(--fs);margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--panel2);color:var(--muted)}
+.conn.on{background:rgba(62,207,142,.15);color:var(--ok)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text)}
+.chk input{width:auto;margin-top:3px;accent-color:var(--red)}
+.nudge{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:12px 14px;margin:0 0 18px;font-size:14px;color:var(--muted)}
+.nudge b{color:var(--text)}
+.nudge .sp{flex:1}
 .flash{background:#2a1214;border:1px solid #5a1d22;color:#ffc2c6;padding:10px 12px;border-radius:12px;font-size:14px}
 .flash:empty{display:none}
 .usage-list{display:grid;gap:4px;font-size:14px;color:var(--muted)}
@@ -256,6 +263,7 @@ legend{padding:0 6px;font:700 15px var(--fd)}
       <div id="threads"></div>
     </div>
     <div id="meter" title="Open Settings to change your monthly limit"></div>
+    <button class="side-btn" id="installBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Install as laptop app</button>
     <button class="side-btn" id="openSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>Settings</button>
   </aside>
   <div id="scrim"></div>
@@ -319,12 +327,15 @@ legend{padding:0 6px;font:700 15px var(--fd)}
     <div class="dlg-b">
       <div class="flash" id="setFlash"></div>
       <fieldset>
-        <legend>Opus 5.5 (pay per use)</legend>
+        <legend>Opus 5.5 (pay per use)<span class="conn" id="connClaude"></span></legend>
         <label class="fld">Claude API key
           <div class="keyrow"><input type="password" id="sClaudeKey" placeholder="sk-ant-…" spellcheck="false" autocomplete="off"><button type="button" class="pill" id="testClaude">Test</button></div>
         </label>
         <div class="status" id="claudeStatus"></div>
         <div class="note">Get it at <a class="small-link" href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>: add a little credit under Billing, then create a key under API keys. You only pay for what you use.</div>
+        <label class="fld">Claude model
+          <select id="sModel"><option value="claude-opus-5-5">Opus 5.5</option></select>
+        </label>
         <label class="fld">How hard it thinks
           <select id="sEffort">
             <option value="high">Full power (best answers)</option>
@@ -334,8 +345,10 @@ legend{padding:0 6px;font:700 15px var(--fd)}
         </label>
       </fieldset>
       <fieldset>
-        <legend>Free backup brain</legend>
-        <label class="fld">OpenRouter key (free)
+        <legend>Free AIs (no Claude needed)<span class="conn" id="connOr"></span></legend>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="go" id="connectOr">Connect free AIs in one click</button><span class="note">Sign in to OpenRouter and press Authorize. No copying keys.</span></div>
+        <label class="chk"><input type="checkbox" id="sAutoFallback"> If Opus can't answer (no credit, key problem, Claude down), a free AI answers automatically</label>
+        <label class="fld">Or paste an OpenRouter key
           <div class="keyrow"><input type="password" id="sOrKey" placeholder="sk-or-…" spellcheck="false" autocomplete="off"><button type="button" class="pill" id="testOr">Test</button></div>
         </label>
         <div class="status" id="orStatus"></div>
@@ -361,14 +374,17 @@ legend{padding:0 6px;font:700 15px var(--fd)}
       </fieldset>
       <fieldset>
         <legend>Your data</legend>
-        <div class="note">Keys, chats and settings stay in this browser on this computer. Nothing goes anywhere except to the AI you're using.</div>
+        <div class="note">Keys, chats and settings stay in this browser on this computer. Nothing goes anywhere except to the AI you're using. Back up now and then: if Chrome's data is cleared, a backup brings everything back (also onto your phone or another computer).</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="pill" id="exportBtn">Download all chats</button>
+          <button type="button" class="pill" id="backupBtn">Back up everything</button>
+          <button type="button" class="pill" id="restoreBtn">Restore from backup</button>
           <button type="button" class="pill" id="wipeBtn">Delete all chats</button>
         </div>
+        <label class="chk"><input type="checkbox" id="sIncKeys"> Put my keys in the backup too (only for moving to your own phone or computer; keep that file private)</label>
+        <input type="file" id="restoreIn" accept="application/json,.json" hidden>
       </fieldset>
     </div>
-    <div class="dlg-f"><span class="note">Fun Life AI v1.1</span><span class="sp"></span><button type="button" class="pill" data-close>Cancel</button><button class="pill red" id="saveSettings" value="default">Save</button></div>
+    <div class="dlg-f"><span class="note">Fun Life AI v1.2</span><span class="sp"></span><button type="button" class="pill" data-close>Cancel</button><button class="pill red" id="saveSettings" value="default">Save</button></div>
   </form>
 </dialog>
 <div id="toast" role="status"></div>
@@ -376,7 +392,12 @@ legend{padding:0 6px;font:700 15px var(--fd)}
 <script>
 'use strict';
 /* ============ constants ============ */
-const MODEL = 'claude-opus-5-5';
+const DEFAULT_MODEL = 'claude-opus-5-5';
+const MODELS_URL = 'https://api.anthropic.com/v1/models?limit=100';
+const OR_AUTH = 'https://openrouter.ai/auth';
+const OR_EXCHANGE = 'https://openrouter.ai/api/v1/auth/keys';
+function claudeModel(){ return S.model || DEFAULT_MODEL; }
+function modelLabel(id){ id = String(id || DEFAULT_MODEL); const m = id.match(/^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?:-\d{8})?$/); if(!m) return id; return m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + m[2] + (m[3] ? '.' + m[3] : ''); }
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const API_VERSION = '2026-10-21';
 const OR_URL = 'https://openrouter.ai/api/v1/chat/completions';
@@ -469,7 +490,7 @@ const DEFAULT_ABOUT = `- Who I am and what I do:
 - My stores, their prices and rules:
 - Things never to do or say:`;
 
-const DEFAULTS = {claudeKey:'', orKey:'', brain:'claude', effort:'high', freeModel:'openrouter/free', capZar:300, rate:17, aboutMe:DEFAULT_ABOUT, lastTool:'chat'};
+const DEFAULTS = {claudeKey:'', orKey:'', brain:'claude', effort:'high', model:DEFAULT_MODEL, autoFallback:true, freeModel:'openrouter/free', capZar:300, rate:17, aboutMe:DEFAULT_ABOUT, lastTool:'chat', hideOrNudge:false};
 
 /* ============ helpers ============ */
 const $ = (s, r=document) => r.querySelector(s);
@@ -700,19 +721,20 @@ function renderMsg(m, idx, streaming){
     const parts = [];
     if(meta.local) parts.push('<span>Saved on this computer</span>');
     else {
-      parts.push('<span>'+(meta.brain === 'free' ? 'Free · ' + esc(shortModel(meta.model)) : 'Opus 5.5 · ' + rands(meta.costZar||0))+'</span>');
+      parts.push('<span>'+(meta.brain === 'free' ? 'Free · ' + esc(shortModel(meta.model)) + (meta.costZar ? ' · Opus tried first ' + rands(meta.costZar) : '') : esc(modelLabel(meta.model)) + ' · ' + rands(meta.costZar||0))+'</span>');
+      if(meta.fellBack) parts.push('<span title="'+esc(meta.fellBack)+'">Opus couldn’t answer, so a free AI did</span>');
       if(meta.stopped) parts.push('<span>Stopped</span>');
       if(meta.cut) parts.push('<span>Cut off (too long). Type “continue”.</span>');
       if(msgText(m)) parts.push('<button type="button" data-act="copyreply">Copy</button>');
       const isLast = st.thread && idx === st.thread.msgs.length - 1;
-      if(isLast && (meta.error || meta.stopped)) parts.push('<button type="button" data-act="retry">Try again</button>');
+      if(isLast && (meta.error || meta.stopped)){ parts.push('<button type="button" data-act="retry">Try again</button>'); if(meta.brain === 'claude' && S.orKey) parts.push('<button type="button" data-act="retryfree">Ask a free AI instead</button>'); if(meta.brain === 'free' && S.claudeKey) parts.push('<button type="button" data-act="retryopus">Ask Opus instead</button>'); }
     }
     f.innerHTML = parts.join('');
     el.appendChild(f);
   }
   return el;
 }
-function shortModel(id){ if(!id) return 'model'; return String(id).replace(/^[^/]+\//, '').replace(/:free$/, ''); }
+function shortModel(id){ if(!id || id === 'openrouter/free') return 'auto pick'; const m = freeModelList().find(x => x.id === id); if(m) return m.name.split(' · ')[0].replace(/^[^:]+:\s*/, ''); return String(id).replace(/^[^/]+\//, '').replace(/:free$/, ''); }
 function nearBottom(){ const s = $('#scroller'); return s.scrollHeight - s.scrollTop - s.clientHeight < 140; }
 function scrollBottom(force){ const s = $('#scroller'); if(force || nearBottom()) s.scrollTop = s.scrollHeight; }
 function renderMessages(){
@@ -731,11 +753,16 @@ function updateLast(m, streaming){
 }
 
 /* ============ starter screens ============ */
+function orNudge(){
+  if(!S.claudeKey || S.orKey || S.hideOrNudge || location.protocol !== 'https:') return '';
+  return '<div class="nudge"><span><b>Make it work even without Claude.</b> Connect the free AIs once. If Opus ever can’t answer, they take over.</span><span class="sp"></span><button type="button" class="pill red" data-act="connector">Connect in one click</button><button type="button" class="pill" data-act="hidenudge">Not now</button></div>';
+}
 function setupCard(){
   const notesEmpty = (S.aboutMe || '').trim() === DEFAULT_ABOUT.trim();
   if((S.claudeKey || S.orKey) && notesEmpty) return '<div class="setup"><h3>Tell it about you (once)</h3><p class="st-p" style="margin:0 0 12px;font-size:15px">Add your prices, contact details and rules in Settings → What it knows about you. They stay in this browser only and go into every answer.</p><button type="button" class="go" data-act="settings">Open Settings '+ICONS.arrow+'</button></div>';
-  if(S.claudeKey || S.orKey) return '';
-  return '<div class="setup"><h3>First, connect a brain (about 2 minutes)</h3><ol>'+
+  if(S.claudeKey || S.orKey) return orNudge();
+  return '<div class="setup"><h3>First, connect a brain</h3><ol>'+
+    (location.protocol === 'https:' ? '<li><b>Free, no Claude needed:</b> <button type="button" class="pill red" data-act="connector">Connect free AIs in one click</button> (sign in to OpenRouter, press Authorize).</li>' : '')+
     '<li>For Opus 5.5: open <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a> and sign in. Add a small amount of credit under <b>Billing</b>, for example $5 (about R85), then create a key under <b>API keys</b>.</li>'+
     '<li>Paste the key in <b>Settings</b>. You only pay for what you use. The meter on the left shows the cost in rand.</li>'+
     '<li>Optional free backup: create a key at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> and paste it in Settings too.</li>'+
@@ -847,9 +874,10 @@ function renderComposerState(){
   $('#sendBtn').setAttribute('aria-label', busy ? 'Stop' : 'Send');
   const wb = $('#webBtn'); wb.hidden = free; wb.classList.toggle('on', webOn());
   wb.title = TOOLS[st.tool].webLocked ? 'Web search is always on here' : (webOn() ? 'Web search is on (searches cost a little extra)' : 'Web search is off');
-  $('#attachBtn').disabled = free; $('#attachBtn').title = free ? "Free models can't see images" : 'Add a photo or screenshot (or paste one)';
+  const noImg = free && !freeSeesImages(); $('#attachBtn').disabled = noImg; $('#attachBtn').title = noImg ? "This free AI can't see images" : 'Add a photo or screenshot (or paste one)';
   const tc = st.thread ? st.thread.msgs.reduce((a, m) => a + ((m.meta && m.meta.costZar) || 0), 0) : 0;
-  $('#hint').textContent = free ? "Free model · R0 · weaker than Opus, no web search, can't see images" : 'Opus 5.5 · pay per use' + (tc ? ' · this chat ' + rands(tc) : '') + ' · Enter to send, Shift+Enter for a new line';
+  const backup = S.orKey && S.autoFallback !== false;
+  $('#hint').textContent = free ? 'Free AI · R0 · weaker than Opus, no web search' + (freeSeesImages() ? '' : ", can't see images") : modelLabel(claudeModel()) + ' · pay per use' + (tc ? ' · this chat ' + rands(tc) : '') + (backup ? ' · free AI backup on' : '') + ' · Enter to send';
 }
 function renderThumbs(){
   const box = $('#thumbs'); box.innerHTML = '';
@@ -882,10 +910,15 @@ function apiMessages(th, upto, mode){
       if(!content.length) continue;
     }
     if(mode === 'free'){
-      const imgs = content.filter(b => b.type === 'image').length;
-      const txt = (imgs ? '['+imgs+' image(s) attached that this free model cannot see]\n' : '') + content.filter(b => b.type === 'text').map(b => b.text).join('');
+      const imgBlocks = content.filter(b => b.type === 'image');
+      const see = imgBlocks.length && m.role === 'user' && freeSeesImages();
+      const txt = (imgBlocks.length && !see ? '['+imgBlocks.length+' image(s) attached that this free model cannot see]\n' : '') + content.filter(b => b.type === 'text').map(b => b.text).join('');
+      let c = see ? [{type:'text', text:txt || 'See the image.'}].concat(imgBlocks.map(b => ({type:'image_url', image_url:{url:'data:' + b.source.media_type + ';base64,' + b.source.data}}))) : txt;
       const prev = out[out.length-1];
-      if(prev && prev.role === m.role) prev.content += '\n\n' + txt; else out.push({role:m.role, content:txt});
+      if(prev && prev.role === m.role){
+        if(typeof prev.content === 'string' && typeof c === 'string') prev.content += '\n\n' + c;
+        else { const a = typeof prev.content === 'string' ? [{type:'text', text:prev.content}] : prev.content; const b2 = typeof c === 'string' ? [{type:'text', text:c}] : c; prev.content = a.concat(b2); }
+      } else out.push({role:m.role, content:c});
     } else {
       const copy = content.map(b => ({...b}));
       const prev = out[out.length-1];
@@ -904,7 +937,7 @@ function buildClaudeBody(th, am, continuation){
   const tools = [];
   if(useWeb && st.searchOk) tools.push({type:'web_search_20250305', name:'web_search', max_uses: tool === 'products' ? 12 : 5, user_location:{type:'approximate', city:'Cape Town', region:'Western Cape', country:'ZA', timezone:TZ}});
   if(useWeb && st.fetchOk) tools.push({type:'web_fetch_20250910', name:'web_fetch', max_uses: tool === 'products' ? 8 : 4, max_content_tokens:12000});
-  const body = {model:MODEL, max_tokens: tool === 'page' ? 64000 : 24000, stream:true, system:[{type:'text', text:systemPrompt(tool), cache_control:{type:'ephemeral'}}], messages};
+  const body = {model:claudeModel(), max_tokens: tool === 'page' ? 64000 : 24000, stream:true, system:[{type:'text', text:systemPrompt(tool), cache_control:{type:'ephemeral'}}], messages};
   if(tools.length) body.tools = tools;
   if(st.thinkingOk){ body.thinking = {type:'adaptive'}; body.output_config = {effort:S.effort || 'high'}; }
   return body;
@@ -931,11 +964,17 @@ async function fetchClaude(body, signal){
   for(let attempt = 0; attempt < 5; attempt++){
     let res;
     try {
-      res = await fetch(API_URL, {method:'POST', signal, headers:{'content-type':'application/json', 'x-api-key':S.claudeKey.trim(), 'anthropic-version':API_VERSION, 'anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify(body)});
+      res = await fetch(API_URL, {method:'POST', signal, headers:{'content-type':'application/json', 'x-api-key':S.claudeKey.trim(), 'anthropic-version':API_VERSION, 'anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify(body, (k, v) => k === '_modelFixed' ? undefined : v)});
     } catch(e){ if(e.name === 'AbortError') throw e; throw new AppError('net', "Couldn't reach Claude. Check your internet and try again."); }
     if(res.ok) return res;
     let j = null; try { j = await res.json(); } catch {}
     const msg = (j && j.error && j.error.message) || ('Error ' + res.status);
+    const modelGone = res.status === 404 || (j && j.error && j.error.type === 'not_found_error') || /model[^.]*(not found|not exist|deprecat|retired|unknown|invalid)/i.test(msg);
+    if(modelGone && !body._modelFixed){
+      body._modelFixed = true;
+      const pick = await newestOpus();
+      if(pick && pick !== body.model){ body.model = pick; S.model = pick; saveSettings(); toast('Claude model updated to ' + modelLabel(pick)); continue; }
+    }
     if(res.status === 400){
       if(/credit balance|billing/i.test(msg)) throw new AppError('credit', 'Your Claude credit has run out. Top up at platform.claude.com under Billing.');
       if(body.thinking && /thinking|effort|output_config/i.test(msg)){ st.thinkingOk = false; delete body.thinking; delete body.output_config; continue; }
@@ -953,6 +992,14 @@ async function fetchClaude(body, signal){
   }
   throw new AppError('api', 'Something went wrong. Try again.');
 }
+async function claudeModelsList(key){
+  try {
+    const r = await fetch(MODELS_URL, {headers:{'x-api-key':(key || S.claudeKey).trim(), 'anthropic-version':API_VERSION, 'anthropic-dangerous-direct-browser-access':'true'}});
+    if(!r.ok) return [];
+    const j = await r.json(); return (j.data || []).map(m => ({id:m.id, name:m.display_name || modelLabel(m.id)}));
+  } catch { return []; }
+}
+async function newestOpus(){ const list = await claudeModelsList(); const o = list.find(m => /opus/i.test(m.id)); return o ? o.id : null; }
 async function readClaudeStream(res, onBlocks, acc){
   const blocks = []; let stop = null;
   for await (const ev of sse(res)){
@@ -991,6 +1038,7 @@ async function callClaude(th, am, signal, onUpdate){
     const acc = {usage:{}, outChars:0}; st.streaming.acc = acc;
     try {
       const res = await fetchClaude(body, signal);
+      am.meta.model = body.model;
       const r = await readClaudeStream(res, blocks => { am.content = base.concat(blocks); onUpdate(); }, acc);
       am.content = base.concat(r.blocks);
       chargeClaude(th, am, acc.usage);
@@ -1055,10 +1103,17 @@ async function send(textArg, opts){
     st.thread.msgs.push({role:'assistant', content:[{type:'text', text:'Saved. I’ll use this from now on. You can see and edit it in **Settings → What it knows about you**.'}], meta:{local:true, ts:Date.now()}});
     input.value = ''; autosize(); await saveThread(st.thread); renderThreads(); renderTop(); renderMessages(); return;
   }
-  if(S.brain === 'claude' && !S.claudeKey.trim()){ openSettings('Add your Claude key first. It starts with sk-ant-.'); return; }
-  if(S.brain === 'free' && !S.orKey.trim()){ openSettings('Add your free OpenRouter key first, or switch to Opus 5.5.'); return; }
-  if(S.brain === 'claude'){ U = loadUsage(); if(+S.capZar > 0 && U.zar >= +S.capZar && !confirm('You have used ' + rands(U.zar) + ' of your R' + S.capZar + ' limit for ' + monthName() + '. Send anyway?')) return; }
-  if(S.brain === 'free' && imgs.length) toast("Free models can't see images. Sending the text only.");
+  let brain = S.brain;
+  if(brain === 'claude' && !S.claudeKey.trim()){
+    if(S.orKey.trim()){ brain = 'free'; toast('No Claude key, so a free AI is answering'); }
+    else { openSettings('Connect a brain first: press "Connect free AIs in one click", or paste your Claude key.'); return; }
+  }
+  if(brain === 'free' && !S.orKey.trim()){ openSettings('Press "Connect free AIs in one click" first, or switch to Opus 5.5.'); return; }
+  if(brain === 'claude'){ U = loadUsage(); if(+S.capZar > 0 && U.zar >= +S.capZar){
+    if(S.orKey.trim()){ if(!confirm('You have used ' + rands(U.zar) + ' of your R' + S.capZar + ' limit for ' + monthName() + '.\n\nOK = use Opus anyway\nCancel = use a free AI (R0)')) brain = 'free'; }
+    else if(!confirm('You have used ' + rands(U.zar) + ' of your R' + S.capZar + ' limit for ' + monthName() + '. Send anyway?')) return;
+  } }
+  if(S.brain === 'free' && imgs.length && !freeSeesImages()) toast("This free AI can't see images. Sending the text only.");
   if(!st.thread) st.thread = newThread(opts.title);
   const th = st.thread;
   if(!th.title) th.title = (opts.title || text || 'Screenshot').replace(/\s+/g, ' ').slice(0, 70);
@@ -1069,11 +1124,12 @@ async function send(textArg, opts){
   if(textArg == null){ input.value = ''; autosize(); }
   st.images = []; renderThumbs();
   await saveThread(th); renderThreads(); renderTop(); renderMessages();
-  await runAssistant(th);
+  await runAssistant(th, brain);
 }
-async function runAssistant(th){
-  const brain = S.brain;
-  const am = {role:'assistant', content:[], meta:{ts:Date.now(), brain, model: brain === 'claude' ? MODEL : (S.freeModel || 'openrouter/free'), costZar:0}};
+async function runAssistant(th, brainArg){
+  let brain = brainArg || S.brain;
+  if(brain === 'claude' && !S.claudeKey.trim() && S.orKey.trim()) brain = 'free';
+  const am = {role:'assistant', content:[], meta:{ts:Date.now(), brain, model: brain === 'claude' ? claudeModel() : (S.freeModel || 'openrouter/free'), costZar:0}};
   th.msgs.push(am);
   const ac = new AbortController(); st.streaming = {ac, thread:th};
   renderComposerState();
@@ -1084,6 +1140,14 @@ async function runAssistant(th){
     else await callFree(th, am, ac.signal, onUpdate);
   } catch(e){
     if(e && e.name === 'AbortError') am.meta.stopped = true;
+    else if(brain === 'claude' && S.orKey.trim() && S.autoFallback !== false && e && ['credit','key','busy','net','rate','api'].includes(e.kind)){
+      // Claude couldn't answer: hand the same question to a free AI
+      const why = e.message || 'Claude was unavailable';
+      am.content = []; am.meta.brain = 'free'; am.meta.model = S.freeModel || 'openrouter/free'; am.meta.fellBack = why;
+      updateLast(am, true);
+      try { await callFree(th, am, ac.signal, onUpdate); }
+      catch(e2){ if(e2 && e2.name === 'AbortError') am.meta.stopped = true; else am.meta.error = why + ' The free AI also failed: ' + ((e2 && e2.message) || 'unknown error'); }
+    }
     else { am.meta.error = (e && e.message) || 'Something went wrong. Try again.'; console.error(e); }
   } finally {
     st.streaming = null;
@@ -1093,12 +1157,12 @@ async function runAssistant(th){
     if(th.tool === 'page' && st.thread === th){ const n = allPages(th).length; if(n && n !== st.previewVer){ showPage(n); if(window.matchMedia('(max-width:900px)').matches) setTab('prev'); } }
   }
 }
-async function retryLast(){
+async function retryLast(brainArg){
   const th = st.thread; if(!th || st.streaming) return;
   const last = th.msgs[th.msgs.length-1];
   if(last && last.role === 'assistant') th.msgs.pop();
   if(!th.msgs.length || th.msgs[th.msgs.length-1].role !== 'user') return;
-  renderMessages(); await runAssistant(th);
+  renderMessages(); await runAssistant(th, brainArg);
 }
 
 /* ============ images ============ */
@@ -1115,7 +1179,7 @@ async function prepImage(file){
 async function addFiles(files){
   const list = Array.from(files || []).filter(f => f.type && f.type.startsWith('image/'));
   if(!list.length) return;
-  if(S.brain === 'free'){ toast("Free models can't see images. Switch to Opus 5.5."); return; }
+  if(S.brain === 'free' && !freeSeesImages()){ toast("This free AI can't see images. Pick one marked 'sees images', or switch to Opus 5.5."); return; }
   for(const f of list.slice(0, 6)){ try { st.images.push(await prepImage(f)); } catch { toast("Couldn't read that image"); } }
   renderThumbs(); toast(list.length > 1 ? list.length + ' images added' : 'Image added');
 }
@@ -1128,6 +1192,7 @@ function fillUsage(){
   Object.entries(U.history||{}).slice(-3).forEach(([k, v]) => { h += '<div><span>'+esc(k)+'</span><b>R'+(+v).toFixed(2)+'</b></div>'; });
   $('#usageList').innerHTML = h;
 }
+function freeSeesImages(){ const m = freeModelList().find(x => x.id === (S.freeModel || 'openrouter/free')); return !!(m && m.img); }
 function freeModelList(){ let list = st.freeModels; if(!list){ try { list = JSON.parse(localStorage.getItem('fla.freeModels')||'null'); } catch {} } return list || []; }
 function fillModelSelect(){
   const cur = S.freeModel || 'openrouter/free';
@@ -1140,7 +1205,7 @@ async function loadFreeModels(){
   const btn = $('#loadModels'); btn.textContent = 'Loading…';
   try {
     const r = await fetch(OR_MODELS); const j = await r.json();
-    const list = (j.data||[]).filter(m => /:free$/.test(m.id)).map(m => ({id:m.id, name:(m.name||m.id).replace(/\s*\(free\)\s*$/i, '') + (m.context_length ? ' · ' + Math.round(m.context_length/1000) + 'k' : '')})).sort((a, b) => a.name.localeCompare(b.name));
+    const list = (j.data||[]).filter(m => /:free$/.test(m.id)).map(m => { const img = ((m.architecture && m.architecture.input_modalities) || []).includes('image'); return {id:m.id, img, name:(m.name||m.id).replace(/\s*\(free\)\s*$/i, '') + (img ? ' · sees images' : '') + (m.context_length ? ' · ' + Math.round(m.context_length/1000) + 'k' : '')}; }).sort((a, b) => a.name.localeCompare(b.name));
     st.freeModels = list; localStorage.setItem('fla.freeModels', JSON.stringify(list)); localStorage.setItem('fla.freeModelsAt', String(Date.now())); fillModelSelect(); btn.textContent = list.length + ' free models loaded';
   } catch { btn.textContent = "Couldn't load the list. Try again"; }
 }
@@ -1148,6 +1213,11 @@ function openSettings(flash){
   $('#setFlash').textContent = flash || '';
   $('#sClaudeKey').value = S.claudeKey; $('#sOrKey').value = S.orKey; $('#sEffort').value = S.effort; $('#sCap').value = S.capZar; $('#sRate').value = S.rate; $('#sAbout').value = S.aboutMe;
   $('#claudeStatus').textContent = ''; $('#orStatus').textContent = '';
+  $('#sAutoFallback').checked = S.autoFallback !== false; $('#sIncKeys').checked = false;
+  $('#connClaude').textContent = S.claudeKey ? '✓ Connected' : 'Not connected'; $('#connClaude').classList.toggle('on', !!S.claudeKey);
+  $('#connOr').textContent = S.orKey ? '✓ Connected' : 'Not connected'; $('#connOr').classList.toggle('on', !!S.orKey);
+  $('#connectOr').textContent = S.orKey ? 'Reconnect free AIs' : 'Connect free AIs in one click';
+  fillClaudeModels();
   fillModelSelect(); fillUsage();
   const d = $('#settings'); if(!d.open) d.showModal();
   if(flash) setTimeout(() => $(S.brain === 'free' ? '#sOrKey' : '#sClaudeKey').focus(), 50);
@@ -1155,14 +1225,69 @@ function openSettings(flash){
 function readSettingsForm(){
   S.claudeKey = $('#sClaudeKey').value.trim(); S.orKey = $('#sOrKey').value.trim(); S.effort = $('#sEffort').value; S.freeModel = $('#sFreeModel').value;
   S.capZar = Math.max(0, +$('#sCap').value || 0); S.rate = Math.max(1, +$('#sRate').value || 17); S.aboutMe = $('#sAbout').value;
+  S.model = $('#sModel').value || DEFAULT_MODEL; S.autoFallback = $('#sAutoFallback').checked;
+}
+async function fillClaudeModels(){
+  const sel = $('#sModel'); const cur = claudeModel();
+  const base = [[cur, modelLabel(cur)]];
+  sel.innerHTML = base.map(o => '<option value="'+esc(o[0])+'" selected>'+esc(o[1])+'</option>').join('');
+  if(!S.claudeKey) return;
+  const list = await claudeModelsList();
+  if(!list.length) return;
+  const opts = list.filter(m => /opus|sonnet|haiku|fable/i.test(m.id));
+  if(!opts.some(m => m.id === cur)) opts.unshift({id:cur, name:modelLabel(cur) + ' (current)'});
+  sel.innerHTML = opts.map(m => '<option value="'+esc(m.id)+'"'+(m.id === cur ? ' selected' : '')+'>'+esc(m.name + (/opus/i.test(m.id) ? '' : ' (the rand meter assumes Opus prices)'))+'</option>').join('');
+}
+
+/* ============ OpenRouter one-click connect (OAuth PKCE) ============ */
+function b64url(buf){ let str = ''; new Uint8Array(buf).forEach(b => str += String.fromCharCode(b)); return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+async function connectOpenRouter(){
+  if(location.protocol !== 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){ toast('Open the app from its web address to connect'); return; }
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
+  localStorage.setItem('fla.pkce', JSON.stringify({verifier, state, at:Date.now()}));
+  const cb = location.origin + location.pathname;
+  location.href = OR_AUTH + '?callback_url=' + encodeURIComponent(cb) + '&code_challenge=' + challenge + '&code_challenge_method=S256&state=' + encodeURIComponent(state);
+}
+async function finishOpenRouter(){
+  const p = new URLSearchParams(location.search); const code = p.get('code');
+  if(!code) return;
+  history.replaceState(null, '', location.pathname);
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('fla.pkce') || 'null'); } catch {}
+  localStorage.removeItem('fla.pkce');
+  if(!saved || Date.now() - saved.at > 15*60*1000 || (p.get('state') && p.get('state') !== saved.state)){ toast("Couldn't connect. Press Connect again."); return; }
+  try {
+    const r = await fetch(OR_EXCHANGE, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({code, code_verifier:saved.verifier, code_challenge_method:'S256'})});
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok || !j.key) throw new Error((j.error && j.error.message) || ('Error ' + r.status));
+    S.orKey = j.key; saveSettings(); renderAll(); loadFreeModels(); toast('Free AIs connected ✓');
+  } catch(e){ toast("Couldn't connect the free AIs. Press Connect again."); console.error(e); }
+}
+
+/* ============ backup / restore ============ */
+async function backupAll(){
+  const threads = await DB.all(); const s = Object.assign({}, S);
+  if(!$('#sIncKeys').checked){ delete s.claudeKey; delete s.orKey; }
+  downloadFile('Fun Life AI backup ' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({app:'fun-life-ai', v:1, at:new Date().toISOString(), settings:s, usage:loadUsage(), threads}), 'application/json');
+  toast('Backup downloaded');
+}
+async function restoreAll(file){
+  let j; try { j = JSON.parse(await file.text()); } catch { toast("That file isn't a Fun Life AI backup"); return; }
+  const threads = Array.isArray(j) ? j : (j && j.app === 'fun-life-ai' ? (j.threads || []) : null);
+  if(!threads){ toast("That file isn't a Fun Life AI backup"); return; }
+  if(!confirm('Restore this backup? Your chats from it are added, and your notes and settings are replaced by the backup\'s. Keys you already have are kept.')) return;
+  if(j.settings){ const keep = {claudeKey:S.claudeKey, orKey:S.orKey}; S = Object.assign({}, DEFAULTS, j.settings); S.claudeKey = S.claudeKey || keep.claudeKey; S.orKey = S.orKey || keep.orKey; saveSettings(); }
+  for(const th of threads){ if(th && th.id && Array.isArray(th.msgs)) await DB.put(th); }
+  st.threads = await DB.all(); $('#settings').close(); renderAll(); toast('Restored ' + threads.length + ' chats');
 }
 async function testClaude(){
   const key = $('#sClaudeKey').value.trim(); const out = $('#claudeStatus');
   if(!key){ out.className = 'status bad'; out.textContent = 'Paste your key first.'; return; }
   out.className = 'status'; out.textContent = 'Testing…';
   try {
-    const r = await fetch(API_URL, {method:'POST', headers:{'content-type':'application/json', 'x-api-key':key, 'anthropic-version':API_VERSION, 'anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify({model:MODEL, max_tokens:16, messages:[{role:'user', content:'Reply with just: OK'}]})});
-    if(r.ok){ const j = await r.json(); if(j.usage){ const usd = costUSD(j.usage); U = loadUsage(); U.zar += usd * (+$('#sRate').value || +S.rate || 17); U.usd += usd; saveUsage(); renderMeter(); } out.className = 'status ok'; out.textContent = '✓ Working. Opus 5.5 is connected.'; return; }
+    const r = await fetch(API_URL, {method:'POST', headers:{'content-type':'application/json', 'x-api-key':key, 'anthropic-version':API_VERSION, 'anthropic-dangerous-direct-browser-access':'true'}, body:JSON.stringify({model:($('#sModel').value || claudeModel()), max_tokens:16, messages:[{role:'user', content:'Reply with just: OK'}]})});
+    if(r.ok){ const j = await r.json(); if(j.usage){ const usd = costUSD(j.usage); U = loadUsage(); U.zar += usd * (+$('#sRate').value || +S.rate || 17); U.usd += usd; saveUsage(); renderMeter(); } out.className = 'status ok'; out.textContent = '✓ Working. ' + modelLabel($('#sModel').value || claudeModel()) + ' is connected.'; return; }
     let j = null; try { j = await r.json(); } catch {}
     const m = (j && j.error && j.error.message) || ('Error ' + r.status);
     out.className = 'status bad'; out.textContent = r.status === 401 ? "✕ That key isn't valid." : /credit|billing/i.test(m) ? '✕ Key works, but there is no credit yet. Add some under Billing.' : '✕ ' + m;
@@ -1186,9 +1311,9 @@ function setTab(t){ $('#app').classList.toggle('show-prev', t === 'prev'); $$('#
 
 $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if(b) switchTool(b.dataset.tool); });
 $('#threads').addEventListener('click', e => { const d = e.target.closest('[data-del]'); if(d){ e.stopPropagation(); deleteThread(d.dataset.del); return; } const t = e.target.closest('.th'); if(t) openThread(t.dataset.id); });
-$('#brainSeg').addEventListener('click', e => { const b = e.target.closest('[data-brain]'); if(!b || st.streaming) return; S.brain = b.dataset.brain; saveSettings(); if(S.brain === 'free') maybeRefreshFree(); if(S.brain === 'free' && st.images.length){ st.images = []; renderThumbs(); } renderTop(); if(S.brain === 'free' && !S.orKey) openSettings('Add your free OpenRouter key to use the free brain.'); });
+$('#brainSeg').addEventListener('click', e => { const b = e.target.closest('[data-brain]'); if(!b || st.streaming) return; S.brain = b.dataset.brain; saveSettings(); if(S.brain === 'free') maybeRefreshFree(); if(S.brain === 'free' && st.images.length && !freeSeesImages()){ st.images = []; renderThumbs(); } renderTop(); if(S.brain === 'free' && !S.orKey) openSettings('Press "Connect free AIs in one click" to use the free AIs.'); });
 $('#newChat').addEventListener('click', newChat);
-$('#freePick').addEventListener('change', e => { S.freeModel = e.target.value; saveSettings(); toast('Free AI: ' + e.target.options[e.target.selectedIndex].text); });
+$('#freePick').addEventListener('change', e => { S.freeModel = e.target.value; saveSettings(); renderComposerState(); toast('Free AI: ' + e.target.options[e.target.selectedIndex].text); });
 $('#menuBtn').addEventListener('click', () => $('#app').classList.toggle('drawer'));
 $('#scrim').addEventListener('click', closeDrawer);
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if(b) setTab(b.dataset.tab); });
@@ -1211,6 +1336,8 @@ $('#starter').addEventListener('click', e => {
   const c = e.target.closest('[data-chip]'); if(c){ c.classList.toggle('on'); return; }
   const f = e.target.closest('[data-fill]'); if(f){ const i = $('#input'); i.value = f.dataset.fill; autosize(); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }
   const a = e.target.closest('[data-act="settings"]'); if(a) openSettings();
+  if(e.target.closest('[data-act="connector"]')) connectOpenRouter();
+  if(e.target.closest('[data-act="hidenudge"]')){ S.hideOrNudge = true; saveSettings(); renderStarter(); }
 });
 $('#starter').addEventListener('submit', e => { const f = e.target.closest('[data-starter]'); if(!f) return; e.preventDefault(); starterSubmit(f.dataset.starter); });
 $('#starter').addEventListener('keydown', e => { if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){ const f = e.target.closest('[data-starter]'); if(f){ e.preventDefault(); starterSubmit(f.dataset.starter); } } });
@@ -1221,6 +1348,8 @@ $('#messages').addEventListener('click', async e => {
   if(act === 'copycode'){ const code = b.closest('.code').querySelector('code').textContent; if(await copyText(code)){ b.textContent = 'Copied'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1500); } }
   if(act === 'copyreply'){ const idx = +b.closest('.msg').dataset.idx; const m = st.thread.msgs[idx]; let t = msgText(m); if(st.thread.tool === 'page') t = t.replace(/```html[\s\S]*?```/gi, '[page code]'); if(await copyText(t.trim())) toast('Copied'); }
   if(act === 'retry') retryLast();
+  if(act === 'retryfree') retryLast('free');
+  if(act === 'retryopus') retryLast('claude');
   if(act === 'showpage'){ showPage(+b.dataset.ver); setTab('prev'); }
   if(act === 'dlpage'){ const p = allPages(st.thread)[+b.dataset.ver - 1]; if(p) downloadFile(pageFileName(p, +b.dataset.ver), p, 'text/html'); }
 });
@@ -1235,7 +1364,14 @@ $('#testOr').addEventListener('click', testOr);
 $('#loadModels').addEventListener('click', loadFreeModels);
 $('#setForm').addEventListener('submit', e => { if(e.submitter && e.submitter.id === 'saveSettings'){ readSettingsForm(); saveSettings(); renderAll(); toast('Saved'); } });
 $('#sFreeModel').addEventListener('change', e => { $('#freePick').value = e.target.value; });
-$('#exportBtn').addEventListener('click', async () => { const all = await DB.all(); downloadFile('fun-life-ai-chats-' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify(all, null, 1), 'application/json'); });
+$('#backupBtn').addEventListener('click', backupAll);
+$('#restoreBtn').addEventListener('click', () => $('#restoreIn').click());
+$('#restoreIn').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if(f) restoreAll(f); });
+$('#connectOr').addEventListener('click', connectOpenRouter);
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').hidden = false; });
+window.addEventListener('appinstalled', () => { installEvt = null; $('#installBtn').hidden = true; toast('Installed. Find Fun Life AI in your apps.'); });
+$('#installBtn').addEventListener('click', async () => { if(!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; $('#installBtn').hidden = true; });
 $('#wipeBtn').addEventListener('click', async () => { if(!confirm('Delete ALL chats on this computer? This cannot be undone.')) return; await DB.clear(); st.threads = []; st.thread = null; renderAll(); toast('All chats deleted'); });
 
 function maybeRefreshFree(){ const at = +localStorage.getItem('fla.freeModelsAt') || 0; if(Date.now() - at > 864e5) loadFreeModels(); }
@@ -1244,6 +1380,9 @@ function maybeRefreshFree(){ const at = +localStorage.getItem('fla.freeModelsAt'
 (async function boot(){
   try { st.threads = await DB.all(); } catch { st.threads = []; }
   renderAll(); autosize();
+  await finishOpenRouter();
+  if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if(window.matchMedia('(display-mode: standalone)').matches) $('#installBtn').hidden = true;
   if(S.brain === 'free') maybeRefreshFree();
   if(!S.claudeKey && !S.orKey) $('#input').blur(); else $('#input').focus();
 })();
